@@ -1,12 +1,12 @@
 # Functions
 
 ### Git ###
-# selecte & switch git brahch
+# Select and switch Git branches
 fzf_git_switch_branch() {
-  local selected_branch=$(git for-each-ref --sort=-committerdate refs/heads/ --format='%(committerdate:short) %(refname:short)' | awk '{print $1, $2}' | fzf --reverse | awk '{print $2}')
+  local selected_branch
+  selected_branch=$(git for-each-ref --sort=-committerdate refs/heads/ --format='%(committerdate:short) %(refname:short)' | fzf --reverse | awk '{print $2}')
   if [[ -n "$selected_branch" ]]; then
-    local command="git switch $selected_branch"
-    eval "$command"
+    git switch -- "$selected_branch"
   fi
 }
 
@@ -30,35 +30,12 @@ git_command(){
 }
 
 ### Bash ###
-# backup bash history
-backup_bash_history() {
-  local backup_file="${BACKUP_DIR}/.bash_history"
-  if [ ! -f "$backup_file" ]; then
-    echo "No backup directory!!"
-    return
-  fi
-
-  # common & uinique commands history
-  local unique_co_history=$(grep -v '^#' ~/.bash_history | sort -u <(grep -v '^#' "$backup_file" 2>/dev/null) | uniq)
-  local sorted_history=$(echo "$unique_co_history" | sort)
-  echo "$sorted_history" > "$backup_file"
-  cd $BACKUP_DIR >/dev/null
-  git add -A
-  # git commit if having git diff
-  if [ -n "$(git status --porcelain)" ]; then
-    git commit -q -m "auto backup: bash history & user dictionary"
-    git push
-  fi
-  cd - >/dev/null || return
-}
-
 # backup skk user dictionary
 backup_skk_dictionary() {
   local backup_file="${BACKUP_DIR}/skk/skk-jisyo.utf8"
   local local_file="${AQUA_SKK_DIR}/skk-jisyo.utf8"
   cat "$backup_file" >> "$local_file"
-  sort "$backup_file" | uniq > /tmp/temp_file.utf8
-  mv /tmp/temp_file.utf8 "$backup_file"
+  sort -u -o "$backup_file" "$backup_file"
 }
 
 # fzf history
@@ -81,37 +58,35 @@ fzf_directory() {
 
 
 ### Rails ###
-# fzf spec file & run selected rspec
+# Keep filenames intact through selection, execution and history recall.
+_run_selected_rspec() {
+  local selected_file
+  IFS= read -r -d '' selected_file < <("$@" | fzf --reverse --read0 --print0) || return
+  printf 'bundle exec rspec -- %q\n' "$selected_file"
+  history -s "be rs -- $(printf '%q' "$selected_file")"
+  bundle exec rspec -- "$selected_file"
+}
+
 fzf_select_and_run_rspec() {
-  local selected_file=$(find . -follow -name "*_spec.rb" | rg 'spec/' | fzf --reverse)
-  if [[ -n "$selected_file" ]]; then
-    local command="bundle exec rspec $selected_file"
-    echo "$command"
-    history -s "be rs $selected_file"
-    eval "$command"
-  fi
+  _run_selected_rspec find . -follow -path '*/spec/*_spec.rb' -print0
 }
 
 # Run rspec for all changed files
 run_rspec_for_all_changed_specs() {
-  local selected_files=$(git diff --name-only --diff-filter=ACM HEAD | rg '_spec.rb')
-  if [[ -n "$selected_files" ]]; then
-    echo "run rspec for all changed specs"
-    echo "$selected_files"
-    local files="$(echo "$selected_files" | tr '\n' ' ')"
-    local command="be rs $files"
-    eval "$command"
+  local file
+  local -a files=()
+  while IFS= read -r -d '' file; do
+    files+=("$file")
+  done < <(git diff --name-only -z --diff-filter=ACM HEAD -- '*_spec.rb')
+  if (( ${#files[@]} )); then
+    printf '%q\n' "${files[@]}"
+    bundle exec rspec -- "${files[@]}"
   fi
 }
 
 # Select changed spec
 run_selected_changed_spec(){
-  local selected_file=$(git ls-files --others --exclude-standard --modified | rg '_spec.rb' | fzf --reverse)
-  if [[ -n "$selected_file" ]]; then
-    echo "bundle exec $selected_file"
-    history -s "be rs $selected_file"
-    eval "be rs $selected_file"
-  fi
+  _run_selected_rspec git ls-files -z --others --exclude-standard --modified -- '*_spec.rb'
 }
 
 # short hand 'bundle exec'

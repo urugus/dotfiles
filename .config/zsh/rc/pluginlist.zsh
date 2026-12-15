@@ -1,20 +1,28 @@
 #==============================================================#
 ## Setup zinit                                                ##
 #==============================================================#
-if [ -z "$ZPLG_HOME" ]; then ZPLG_HOME="$ZDATADIR/zinit"
-fi
+: ${ZPLG_HOME:="$ZDATADIR/zinit"}
 
-if ! test -d "$ZPLG_HOME"; then
-  mkdir -p "$ZPLG_HOME"
-  chmod g-rwX "$ZPLG_HOME"
-  # Supply-chain hardening: pin zinit to commit corresponding to v3.14.0
-  git clone --depth 1 https://github.com/zdharma-continuum/zinit.git "${ZPLG_HOME}/bin"
-  (cd "${ZPLG_HOME}/bin" && git checkout --detach 412ff3b6d9c0cd9ceb4b4f17aea39dda9e1abad5)
+# Pin v3.14.0 in its own checkout while sharing the existing plugin cache.
+zinit_commit=5c0c0454deeb9eac95e08ef214b5d7ba6859db14
+typeset -gAH ZINIT
+ZINIT[HOME_DIR]="$ZPLG_HOME"
+ZINIT[BIN_DIR]="$ZPLG_HOME/bin-$zinit_commit"
+if [[ ! -f ${ZINIT[BIN_DIR]}/zinit.zsh ]]; then
+  mkdir -p -m 700 "$ZPLG_HOME" || return 1
+  git init -q "${ZINIT[BIN_DIR]}" || return 1
+  git -C "${ZINIT[BIN_DIR]}" fetch -q --depth 1 --no-tags \
+    https://github.com/zdharma-continuum/zinit.git "$zinit_commit" || return 1
+  git -C "${ZINIT[BIN_DIR]}" checkout -q --detach "$zinit_commit" || return 1
 fi
-typeset -gAH ZPLGM
-ZPLGM[HOME_DIR]="${ZPLG_HOME}"
-source "$ZPLG_HOME/bin/zinit.zsh"
-autoload -Uz _zinit
+if [[ $(git -C "${ZINIT[BIN_DIR]}" rev-parse HEAD) != "$zinit_commit" ]] ||
+   ! git -C "${ZINIT[BIN_DIR]}" diff --quiet HEAD --; then
+  print -u2 "Refusing to load unverified zinit in ${ZINIT[BIN_DIR]}"
+  return 1
+fi
+unset zinit_commit
+source "${ZINIT[BIN_DIR]}/zinit.zsh" || return 1
+autoload -Uz "${ZINIT[BIN_DIR]}/_zinit"
 (( ${+_comps} )) && _comps[zinit]=_zinit
 
 #==============================================================#
