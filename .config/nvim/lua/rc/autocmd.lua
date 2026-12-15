@@ -45,13 +45,21 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
   end,
   once = false,
 })
+vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile", "BufFilePost", "BufWritePre" }, {
+  group = group_name,
+  pattern = vim.opt.backupskip:get(),
+  callback = function(args)
+    vim.bo[args.buf].undofile = false
+  end,
+})
 vim.api.nvim_create_autocmd({ "BufWritePost" }, {
   group = group_name,
   pattern = "*",
-  callback = function()
-    if string.match(vim.fn.getline(1), "^#!") then
-      if string.match(vim.fn.getline(1), ".+/bin/.+") then
-        vim.cmd([[silent !chmod a+x <afile>]])
+  callback = function(args)
+    if vim.fn.getline(1):match("^#!.*/bin/.+") then
+      local result = vim.system({ "chmod", "u+x", args.match }, { text = true }):wait()
+      if result.code ~= 0 then
+        vim.notify(result.stderr, vim.log.levels.ERROR)
       end
     end
   end,
