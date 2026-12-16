@@ -26,7 +26,7 @@ cd dotfiles
 - CLI とフォントは Nix に追加します。Homebrew Bundle は GUI アプリ、開発用ライブラリ、バージョン併用や連携のために必要なツールに使います。外部 tap は記載した個別の formula と cask に信頼を付与します。実行前に [対象一覧](.config/brewfile/Brewfile) を確認してください。
 - `postgresql@14` は新規に導入しません。既存のデータベースや Intel 用の `Brewfile.intel` は変更しません。
 - App Store のアプリは自動導入しません。サインイン後、取得済みのアプリを選び、Brewfile の ID を使って `mas install 409201541`（Pages）などを実行します。
-- [mac_defaults.json](install_scripts/lib/dotinstaller/mac_defaults.json) のキーリピート、Dock、トラックパッド速度を適用し、Dock を再起動します。AquaSKK の設定をリンクします。入力履歴は保持するので、入力ソースはシステム設定で追加してください。
+- [mac_defaults.json](install_scripts/lib/dotinstaller/mac_defaults.json) のキーリピート、Dock、トラックパッド速度を適用し、Dock を再起動します。AquaSKK の設定をリンクします。入力履歴は設定ファイルに含めず、既存の履歴を保持します。入力ソースはシステム設定で追加してください。
 
 ## 日本語入力
 
