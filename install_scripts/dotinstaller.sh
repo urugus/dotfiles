@@ -26,9 +26,9 @@ pipeline_for() {
   case "$mode:$os" in
     link:*)          echo link gitconfig ;;
     doctor:*)        echo doctor ;;
-    install:macos)   echo nix nix-profile link gitconfig homebrew brewfile mac-defaults aquaskk ;;
+    install:macos)   echo nix homebrew nix-darwin link gitconfig aquaskk ;;
     install:linux)   echo nix nix-profile link gitconfig ;;
-    update:macos)    echo nix-update nix-profile brewfile-update ;;
+    update:macos)    echo nix-update nix-darwin ;;
     update:linux)    echo nix-update nix-profile ;;
     *)
       print_error "unsupported combination: mode=$mode os=$os"
@@ -58,9 +58,11 @@ main() {
     esac
   fi
   # Each step runs in a new shell, including the one after installation.
-  export PATH="$DOTFILES_PROFILE/bin:$PATH:$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin"
+  export PATH="$PATH:$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin"
   if [[ "$os" == macos ]]; then
-    export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+    export PATH="/run/current-system/sw/bin:/opt/homebrew/bin:$PATH"
+  else
+    export PATH="$DOTFILES_PROFILE/bin:$PATH"
   fi
   if [[ "$os" == "unknown" ]]; then
     print_error "unsupported OS: $(uname)"
@@ -71,7 +73,7 @@ main() {
   read -r -a steps <<< "$(pipeline_for "$mode" "$os")"
 
   print_info "pipeline: mode=$mode os=$os steps=(${steps[*]})"
-  run_pipeline "${steps[@]}"
+  run_pipeline "$mode" "${steps[@]}"
 
   print_info ""
   print_info "#####################################################"

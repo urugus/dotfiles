@@ -37,30 +37,23 @@ if ./dotinstaller.sh doctor > "$tmp/conflict.log"; then
   exit 1
 fi
 
-# Capture the bundle without accessing Homebrew or its trust store.
-cat > "$tmp/bin/brew" <<'MOCK'
+# Exercise both macOS targets without invoking real Nix or sudo.
+cat > "$tmp/bin/nix" <<'MOCK'
 #!/usr/bin/env bash
 set -ue
-test "$*" = 'bundle install --file=- --no-upgrade'
-touch "$HOME/brew-called"
-cat
+[[ "$*" == *'build --no-update-lock-file --no-link --print-out-paths path:'*'/nix#darwin-rebuild' ]]
+echo "$HOME/rebuild"
 MOCK
-chmod +x "$tmp/bin/brew"
-PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/brewfile.sh > "$tmp/bundle"
-grep -Fx 'cask "ghostty"' "$tmp/bundle"
-grep -Fx 'cask "urugus/tap/pullbell", trusted: true' "$tmp/bundle"
-if grep -E '^(brew "(jq|neovim|node|ripgrep|postgresql@14)"|cask "font-plemol-jp|appstore |tap )' "$tmp/bundle"; then
-  echo "unexpected bundle entry" >&2
-  exit 1
-fi
-
-# A malformed last line must prevent even a partial install.
-mkdir -p "$tmp/repo/.config/brewfile" "$tmp/repo/install_scripts"
-cp -R lib "$tmp/repo/install_scripts/"
-printf 'brew bat\nunsupported entry' > "$tmp/repo/.config/brewfile/Brewfile"
-if HOME="$tmp" PATH="$tmp/bin:$PATH" bash "$tmp/repo/install_scripts/lib/dotinstaller/steps/brewfile.sh"; then
-  echo "accepted a malformed Brewfile" >&2
-  exit 1
-fi
-test ! -e "$tmp/brew-called"
+cat > "$tmp/bin/sudo" <<'MOCK'
+#!/usr/bin/env bash
+set -ue
+echo "$*"
+MOCK
+chmod +x "$tmp/bin/nix" "$tmp/bin/sudo"
+for mode in install update; do
+  target=mac
+  if [[ "$mode" == update ]]; then target=mac-update; fi
+  cmd=$(PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/nix-darwin.sh "$mode")
+  [[ "$cmd" == "-H $HOME/rebuild/bin/darwin-rebuild switch --flake path:"*"/nix#$target --impure --no-update-lock-file" ]]
+done
 echo "Smoke tests passed"

@@ -1,6 +1,6 @@
 # セットアップ
 
-Apple Silicon Mac と Linux（x86_64 / aarch64）で使えます。[共通の CLI とフォント](nix/common.nix) は Nix で管理します。macOS では [追加の CLI](nix/darwin-packages.nix) も同じ Nix プロファイルに含め、[Brewfile](.config/brewfile/Brewfile) の残りのツールとアプリを Homebrew Bundle で導入します。
+Apple Silicon Mac と Linux（x86_64 / aarch64）で使えます。[共通の CLI とフォント](nix/common.nix) は Nix で管理します。macOS では [追加の CLI](nix/darwin-packages.nix)、フォント、システム設定、[Homebrew のパッケージ](nix/homebrew.nix) を [nix-darwin](nix/darwin.nix) で管理します。
 
 ## 初回インストール
 
@@ -23,10 +23,31 @@ cd dotfiles
 
 - フル構成には十分な空き容量が必要です。Nix の依存関係だけで展開後約 14 GiB（現在のロックでの概算）を使います。
 - Rust のツールチェーンは rustup で管理します。新規環境で必要な場合は `rustup default stable` を実行してください。
-- CLI とフォントは Nix に追加します。Homebrew Bundle は GUI アプリ、開発用ライブラリ、バージョン併用や連携のために必要なツールに使います。外部 tap は記載した個別の formula と cask に信頼を付与します。実行前に [対象一覧](.config/brewfile/Brewfile) を確認してください。
+- CLI とフォントは Nix に追加します。Homebrew Bundle は GUI アプリ、開発用ライブラリ、バージョン併用や連携のために必要なツールに使います。外部 tap は記載した個別の formula と cask に信頼を付与します。実行前に [対象一覧](nix/homebrew.nix) を確認してください。
 - `postgresql@14` は新規に導入しません。既存のデータベースや Intel 用の `Brewfile.intel` は変更しません。
-- App Store のアプリは自動導入しません。サインイン後、取得済みのアプリを選び、Brewfile の ID を使って `mas install 409201541`（Pages）などを実行します。
-- [mac_defaults.json](install_scripts/lib/dotinstaller/mac_defaults.json) のキーリピート、Dock、トラックパッド速度を適用し、Dock を再起動します。AquaSKK の設定をリンクします。入力履歴は設定ファイルに含めず、既存の履歴を保持します。入力ソースはシステム設定で追加してください。
+- App Store のアプリは自動導入しません。サインイン後、取得済みのアプリを選び、下表の ID を使って `mas install 409201541`（Pages）などを実行します。
+- [nix/darwin.nix](nix/darwin.nix) のキーリピート、Dock、トラックパッド速度を適用します。AquaSKK の設定をリンクします。入力履歴は設定ファイルに含めず、既存の履歴を保持します。入力ソースはシステム設定で追加してください。
+
+<details>
+<summary>App Store のアプリと ID</summary>
+
+| アプリ | ID |
+| --- | --- |
+| Amphetamine | 937984704 |
+| Gifox | 1461845568 |
+| Kindle | 302584613 |
+| LINE | 539883307 |
+| Logic Pro | 634148309 |
+| Next Meeting | 1017470484 |
+| Pages | 409201541 |
+| Remote Mouse | 403195710 |
+| RunCatNeo | 6757801838 |
+| ScreenTopSecret | 1344491255 |
+| Skitch | 425955336 |
+| Slack | 803453959 |
+| Xcode | 497799835 |
+
+</details>
 
 ## 日本語入力
 
@@ -34,7 +55,7 @@ AquaSKK と Neovim の skkeleton はローカルの辞書を使います。個�
 
 ## 更新と確認
 
-- `./setup.sh --install` は [flake.lock](nix/flake.lock) に固定した環境を再適用します。プロファイルは `$XDG_STATE_HOME/nix/profiles/dotfiles`（既定は `~/.local/state/nix/profiles/dotfiles`）です。
+- `./setup.sh --install` は [flake.lock](nix/flake.lock) に固定した環境を再適用します。Mac では固定した `darwin-rebuild` を `sudo` で実行します。Homebrew のバージョンは固定されません。Linux のプロファイルは `$XDG_STATE_HOME/nix/profiles/dotfiles`（既定は `~/.local/state/nix/profiles/dotfiles`）です。
 - `./setup.sh --update` は Nix のロックを更新してプロファイルを再構築し、Mac では Homebrew Bundle の対象も更新します。`git diff -- nix/flake.lock` で変更を確認してください。管理外のパッケージは自動削除しません。
 - `nix --extra-experimental-features 'nix-command flakes' flake check --no-build --all-systems "path:$PWD/nix"` で全対象の Nix 定義を評価できます。Nix ストアに取り込まれる `nix/` 配下には秘密情報を置かないでください。
 
@@ -55,7 +76,7 @@ AquaSKK と Neovim の skkeleton はローカルの辞書を使います。個�
 ## CUI
 
 - zsh
-- [CLI とフォント](nix/common.nix) / [macOS 用パッケージ](.config/brewfile/Brewfile)
+- [CLI とフォント](nix/common.nix) / [macOS 用パッケージ](nix/homebrew.nix)
 - [ghostty](https://ghostty.org/docs)
   - [config](https://github.com/urugus/dotfiles/tree/master/.config/ghostty)
 - たまに気分で [neovide](https://neovide.dev)

@@ -34,6 +34,7 @@ typeset -U path PATH manpath sudo_path
 
 # paths
 path=(
+  /run/current-system/sw/bin(N-/)
   $XDG_STATE_HOME/nix/profiles/dotfiles/bin(N-/)
   $HOME/.nix-profile/bin(N-/)
   /nix/var/nix/profiles/default/bin(N-/)

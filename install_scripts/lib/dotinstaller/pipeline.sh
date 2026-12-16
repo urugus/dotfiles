@@ -27,12 +27,13 @@ run_step() {
   fi
   print_info ""
   print_info "==> step: $name"
-  bash "$script"
+  bash "$script" "$2"
 }
 
 run_pipeline() {
-  local step
+  local mode="$1" step
+  shift
   for step in "$@"; do
-    run_step "$step"
+    run_step "$step" "$mode"
   done
 }
