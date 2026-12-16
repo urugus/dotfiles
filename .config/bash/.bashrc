@@ -19,10 +19,6 @@ command -v nodenv >/dev/null && eval "$(nodenv init -)"
 # bash
 export BA_DIR=$HOME/.config/bash
 export BA_RC_DIR=$BA_DIR/rc
-export BACKUP_DIR=$HOME/backup
-
-# SKK 
-export AQUA_SKK_DIR=$HOME/Library/Application\ Support/AquaSKK
 
 # Variables
 # only ~/.bashrc or ~/.bash_profile
@@ -55,11 +51,6 @@ if [[ $- == *i* ]]; then
   # Make history unique
   HISTCONTROL=ignorespace:ignoredups
   HISTIGNORE=ls:cd:ll:lla:pwd:vi
-
-  # backup skk user dictionary
-  if [[ -f "$BACKUP_DIR/skk/skk-jisyo.utf8" && -d "$AQUA_SKK_DIR" ]]; then
-    backup_skk_dictionary
-  fi
 fi
 
 

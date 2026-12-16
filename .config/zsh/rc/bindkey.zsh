@@ -68,11 +68,3 @@ bindkey '^f' _yazi-widget
 ## Completion ##
 zle -N zi
 bindkey '^z' zi
-
-## zsh-skk ##
-# Ctrl+J to toggle Japanese input mode
-# Check if z-skk is loaded before setting up keybindings
-if (( ${+functions[z-skk-setup-keybindings]} )); then
-    z-skk-setup-keybindings
-fi
-# The actual binding will be set up by z-skk when it loads

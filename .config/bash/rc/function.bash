@@ -29,15 +29,6 @@ git_command(){
     esac
 }
 
-### Bash ###
-# backup skk user dictionary
-backup_skk_dictionary() {
-  local backup_file="${BACKUP_DIR}/skk/skk-jisyo.utf8"
-  local local_file="${AQUA_SKK_DIR}/skk-jisyo.utf8"
-  cat "$backup_file" >> "$local_file"
-  sort -u -o "$backup_file" "$backup_file"
-}
-
 # fzf history
 fzf_history() {
   local l=$(history  | awk '!a[$0]++{print $0}' | awk '{$1=""; print $0}' | fzf --reverse)

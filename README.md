@@ -26,6 +26,10 @@ cd dotfiles
 - App Store のアプリは自動導入しません。サインイン後、取得済みのアプリを選び、Brewfile の ID を使って `mas install 409201541`（Pages）などを実行します。
 - [mac_defaults.json](install_scripts/lib/dotinstaller/mac_defaults.json) のキーリピート、Dock、トラックパッド速度を適用し、Dock を再起動します。AquaSKK の設定をリンクします。入力履歴は保持するので、入力ソースはシステム設定で追加してください。
 
+## 日本語入力
+
+AquaSKK と Neovim の skkeleton はローカルの辞書を使います。個人辞書やバックアップは Git で管理せず、シェル起動時の同期も行いません。旧 yaskkserv2 は不要です。
+
 ## 更新と確認
 
 - `./setup.sh --install` は [flake.lock](nix/flake.lock) に固定した環境を再適用します。プロファイルは `$XDG_STATE_HOME/nix/profiles/dotfiles`（既定は `~/.local/state/nix/profiles/dotfiles`）です。
