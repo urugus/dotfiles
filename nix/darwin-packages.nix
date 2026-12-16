@@ -13,9 +13,11 @@ with pkgs; [
   cabal-install
   cheat
   circleci-cli
+  claude-code
   cmake
   cmatrix
   cocoapods
+  codex
   colima
   docker-compose
   dotenvx

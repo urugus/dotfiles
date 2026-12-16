@@ -62,7 +62,10 @@ nvim --version
 ### Mac で必要に応じて行うこと
 
 - AquaSKK の設定はリンク済みです。システム設定の「キーボード」から入力ソースを追加してください。
-- Rust を使う場合は `rustup default stable` を実行します。
+- 開発環境では Rust の新規導入時に `rustup default stable` を実行します。既存の設定やツールチェーンは保持します。
+- Claude Code と Codex 本体は Nix で管理します。Claude Code に限定して非自由ライセンスのパッケージを許可しています。認証は各 CLI の初回起動で行います。
+- Ruby、Node.js、Flutter のプロジェクト別バージョンは信頼できるプロジェクトのルートで `mise install` し、`mise exec -- コマンド` で利用します。Terraform は `.terraform-version` のあるディレクトリで `tenv terraform install` を実行します。バージョン指定がなければ必要なバージョンを明示します。
+- `mise run gav` で actionlint を実行できます。`mise run ga` は act でワークフローを実行するため、信頼できるリポジトリで Docker を起動してから使います。
 - App Store はサインイン後に必要なアプリだけを導入します。取得済みの Pages なら `mas install 409201541` です。
 
 <details>

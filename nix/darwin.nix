@@ -1,10 +1,11 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
   common = import ./common.nix { inherit pkgs; };
   user = builtins.getEnv "SUDO_USER";
 in {
   imports = [ ./homebrew.nix ];
   nixpkgs.hostPlatform = "aarch64-darwin";
+  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "claude-code";
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   system.stateVersion = 6;
   system.primaryUser =

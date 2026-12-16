@@ -36,20 +36,20 @@ sources = []
 
 [tasks.docker-compose-down]
 alias = "dud"
-description = "docker-compose up down を実行する"
+description = "docker-compose down を実行する"
 run = "docker-compose down"
 sources = []
 
 [tasks.github-actions]
 alias = "ga"
 description = "GitHub Actions のワークフローをローカルで実行する"
-run = "wrflw"
+run = "act"
 sources = []
 
 [tasks.github-actions-validation]
 alias = "gav"
 description = "GitHub Actions のワークフローのバリデーションをローカルで実行する"
-run = "wrflw vlidate {{arg(name='file', var=true)}}"
+run = "actionlint {{arg(name='file', var=true)}}"
 sources = []
 
 [settings]
