@@ -67,19 +67,6 @@ if (( $+commands[direnv] )); then
   eval "$(direnv hook zsh)"
 fi
 
-#--------------------------------------------------------------#
-##          Docker Cleanup                                    ##
-#--------------------------------------------------------------#
-DOCKER_PRUNE_MARKER="$HOME/.docker_last_prune"
-if (( $+commands[docker] )) && [[ ! -f "$DOCKER_PRUNE_MARKER" || -n $(find "$DOCKER_PRUNE_MARKER" -mtime +7 2>/dev/null) ]]; then
-  {
-    if docker info &>/dev/null; then
-      docker system prune -f --filter "until=168h" >/dev/null 2>&1
-      touch "$DOCKER_PRUNE_MARKER"
-    fi
-  } &!
-fi
-
 # pnpm
 export PNPM_HOME="$HOME/.local/share/pnpm"
 case ":$PATH:" in
