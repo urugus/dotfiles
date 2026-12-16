@@ -68,18 +68,6 @@
 !/.config/lazygit
 !/.config/lazygit/**
 
-## fish
-!/.config/fish
-!/.config/fish/**
-/.config/fish/completions/*
-!/.config/fish/completions/fisher.fish
-!/.config/fish/completions/tide.fish
-/.config/fish/conf.d/*
-!/.config/fish/conf.d/00_fig_pre.fish
-!/.config/fish/conf.d/99_fig_post.fish
-!/.config/fish/conf.d/fzf.fish
-!/.config/fish/conf.d/tide.fish
-!/.config/fish/conf.d/z.fish
 
 ## stylelint
 !/stylua.toml
