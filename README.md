@@ -91,7 +91,7 @@ nvim --version
 
 ## 日本語入力
 
-AquaSKK と Neovim の skkeleton はローカルの辞書を使います。個人辞書やバックアップは Git で管理せず、シェル起動時の同期も行いません。旧 yaskkserv2 は不要です。
+Mac では Nix で SKK の基本辞書（L）、人名、姓名、駅名、交ぜ書きの 5 辞書を用意します。`~/Library/Application Support/AquaSKK/` にリンクし、AquaSKK と Neovim の skkeleton で共有します。既存の同名ファイルは保持します。Nix 版に切り替えるときは既存のシステム辞書だけを退避して再適用してください。個人辞書やバックアップは Git で管理せず、シェル起動時の同期も行いません。旧 yaskkserv2 は不要です。
 
 ## 個人設定を 1Password から復元する
 
