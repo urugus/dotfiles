@@ -26,10 +26,10 @@ pipeline_for() {
   case "$mode:$os" in
     link:*)          echo link gitconfig ;;
     doctor:*)        echo doctor ;;
-    install:macos)   echo nix homebrew nix-darwin link gitconfig aquaskk ;;
-    install:linux)   echo nix nix-profile link gitconfig ;;
-    update:macos)    echo nix-update nix-darwin ;;
-    update:linux)    echo nix-update nix-profile ;;
+    install:macos)   echo preflight nix homebrew nix-darwin link gitconfig aquaskk doctor ;;
+    install:linux)   echo preflight nix nix-profile link gitconfig doctor ;;
+    update:macos)    echo preflight nix-update nix-darwin ;;
+    update:linux)    echo preflight nix-update nix-profile ;;
     *)
       print_error "unsupported combination: mode=$mode os=$os"
       return 1
@@ -38,16 +38,13 @@ pipeline_for() {
 }
 
 main() {
-  local mode=""
-  while [ $# -gt 0 ]; do
-    case "$1" in
-      -h|--help) helpmsg; exit 0 ;;
-      install|update|link|doctor) mode="$1" ;;
-      *) print_error "[ERROR] Invalid argument '$1'"; helpmsg; exit 1 ;;
-    esac
-    shift
-  done
-  : "${mode:=install}"
+  local mode="${1-install}"
+  if (( $# > 1 )); then helpmsg; exit 1; fi
+  case "$mode" in
+    -h|--help) helpmsg; exit 0 ;;
+    install|update|link|doctor) ;;
+    *) print_error "[ERROR] Invalid argument '$mode'"; helpmsg; exit 1 ;;
+  esac
 
   local os
   os="$(current_os)"

@@ -1,32 +1,67 @@
-# セットアップ
+# 新しい環境のセットアップ
 
-Apple Silicon Mac と Linux（x86_64 / aarch64）で使えます。[共通の CLI とフォント](nix/common.nix) は Nix で管理します。macOS では [追加の CLI](nix/darwin-packages.nix)、フォント、システム設定、[Homebrew のパッケージ](nix/homebrew.nix) を [nix-darwin](nix/darwin.nix) で管理します。
+対象は Apple Silicon Mac と Linux（x86_64 / aarch64）です。初回導入と再適用には **`./setup.sh --install`** を使います。Nix や Homebrew の事前インストールは不要です。
 
-## 初回インストール
+## 1. OS の準備
 
-- macOS では `xcode-select --install` で Command Line Tools を準備し、インストール完了後に進めます。
-- Linux では Bash、Git、curl、CA 証明書、tar、xz が必要です。Nix が未導入の場合は systemd と sudo を使える環境で実行します。
-- 管理者権限を使える一般ユーザーで実行します。Nix がなければ [公式インストーラー](https://nixos.org/download/) でマルチユーザー版を、Mac で Homebrew がなければ Homebrew も導入します。両インストーラーは実行前に SHA-256 を照合します。
+### Apple Silicon Mac
+
+管理者権限を使えるユーザーでログインし、通常のターミナルで Command Line Tools をインストールします。すでに導入済みなら次へ進めます。
 
 ```sh
-git clone https://github.com/urugus/dotfiles.git
-cd dotfiles
-./setup.sh --install
-./install_scripts/dotinstaller.sh doctor
+xcode-select --install
 ```
 
-クローン先は任意です。ホーム直下の管理対象と `~/.config/` の各設定を作業ツリーにリンクします。既存ファイルや別のリンクは保持します。`doctor` で競合が報告されたら、必要な設定を退避してから `./install_scripts/dotinstaller.sh link` を再実行してください。`~/.config` 自体は実ディレクトリにします。
+インストール完了後に `xcode-select -p` でパスが表示されることを確認します。[Nix 公式の対応環境](https://nixos.org/download/) に合わせて macOS 14 以降を使ってください。現在の構成では Nix の依存関係だけで展開後約 14 GiB に加え、GUI アプリやビルド用の空き容量が必要です。
 
-インストール後にターミナルを開き直してください。ログインシェルは変更しません。Linux で初めて Zsh を使う場合は `"${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles/bin/zsh" -l` で起動できます。Zinit とプラグインは初回起動時に取得します。
+### Linux
 
-### macOS での注意点
+Bash、Git、curl、CA 証明書、tar、xz を準備します。Nix の自動導入には systemd と sudo が必要です。Ubuntu / Debian では次のように準備できます。
 
-- フル構成には十分な空き容量が必要です。Nix の依存関係だけで展開後約 14 GiB（現在のロックでの概算）を使います。
-- Rust のツールチェーンは rustup で管理します。新規環境で必要な場合は `rustup default stable` を実行してください。
-- CLI とフォントは Nix に追加します。Homebrew Bundle は GUI アプリ、開発用ライブラリ、バージョン併用や連携のために必要なツールに使います。外部 tap は記載した個別の formula と cask に信頼を付与します。実行前に [対象一覧](nix/homebrew.nix) を確認してください。
-- `postgresql@14` は新規に導入しません。既存のデータベースや Intel 用の `Brewfile.intel` は変更しません。
-- App Store のアプリは自動導入しません。サインイン後、取得済みのアプリを選び、下表の ID を使って `mas install 409201541`（Pages）などを実行します。
-- [nix/darwin.nix](nix/darwin.nix) のキーリピート、Dock、トラックパッド速度を適用します。AquaSKK の設定をリンクします。入力履歴は設定ファイルに含めず、既存の履歴を保持します。入力ソースはシステム設定で追加してください。
+```sh
+sudo apt-get update
+sudo apt-get install -y bash git curl ca-certificates tar xz-utils
+```
+
+## 2. クローンして適用
+
+ホームに設定ファイルのリンクを作るため、クローン先はインストール後も残してください。
+
+```sh
+git clone https://github.com/urugus/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+```
+
+Mac では [システム設定](nix/darwin.nix) と [Homebrew の導入対象](nix/homebrew.nix) を先に確認してください。外部 tap の信頼は一覧にある個別の formula と cask に付与します。**一般ユーザーで**実行し、必要なときだけパスワードを入力します。
+
+```sh
+./setup.sh --install
+```
+
+- 前提条件を確認し、Nix がなければ公式のマルチユーザー版を導入します。Mac では `/opt/homebrew` に Homebrew も準備します。どちらもインストーラーの SHA-256 を照合してから実行します。
+- [flake.lock](nix/flake.lock) のバージョンで [共通 CLI とフォント](nix/common.nix) を導入します。Mac は [nix-darwin](https://github.com/nix-darwin/nix-darwin) の `darwin-rebuild switch` を sudo で実行し、[追加 CLI](nix/darwin-packages.nix)、Homebrew、キーリピート、Dock、トラックパッドも設定します。Linux はユーザー専用の Nix プロファイルを作ります。
+- `~/.zshenv` と `~/.config/` の各設定をリンクし、Git の共有設定を読み込むようにします。既存ファイルは上書きしません。最後に `doctor` がリンクを検査します。
+
+## 3. 起動を確認
+
+Mac ではターミナルを開き直します。Linux では以下で Zsh を起動できます。ログインシェルは自動変更しません。初回起動時に Zinit とプラグインを取得します。
+
+```sh
+"${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles/bin/zsh" -l
+```
+
+新しい Zsh で次のコマンドを実行します。Mac では `nvim` が `/run/current-system/sw/bin`、Linux では `nix/profiles/dotfiles/bin` 配下にあれば、Nix で導入したものを使えています。
+
+```sh
+command -v nix nvim
+nvim --version
+```
+
+### Mac で必要に応じて行うこと
+
+- AquaSKK の設定はリンク済みです。システム設定の「キーボード」から入力ソースを追加してください。
+- Rust を使う場合は `rustup default stable` を実行します。
+- App Store はサインイン後に必要なアプリだけを導入します。取得済みの Pages なら `mas install 409201541` です。
 
 <details>
 <summary>App Store のアプリと ID</summary>
@@ -53,11 +88,24 @@ cd dotfiles
 
 AquaSKK と Neovim の skkeleton はローカルの辞書を使います。個人辞書やバックアップは Git で管理せず、シェル起動時の同期も行いません。旧 yaskkserv2 は不要です。
 
-## 更新と確認
+## 再適用と更新
 
-- `./setup.sh --install` は [flake.lock](nix/flake.lock) に固定した環境を再適用します。Mac では固定した `darwin-rebuild` を `sudo` で実行します。Homebrew のバージョンは固定されません。Linux のプロファイルは `$XDG_STATE_HOME/nix/profiles/dotfiles`（既定は `~/.local/state/nix/profiles/dotfiles`）です。
-- `./setup.sh --update` は Nix のロックを更新してプロファイルを再構築し、Mac では Homebrew Bundle の対象も更新します。`git diff -- nix/flake.lock` で変更を確認してください。管理外のパッケージは自動削除しません。
-- `nix --extra-experimental-features 'nix-command flakes' flake check --no-build --all-systems "path:$PWD/nix"` で全対象の Nix 定義を評価できます。Nix ストアに取り込まれる `nix/` 配下には秘密情報を置かないでください。
+`cd ~/dotfiles` で作業ツリーに移動してから実行してください。
+
+| 目的 | コマンド |
+| --- | --- |
+| 最新のリポジトリ構成を反映 | `git pull --ff-only && ./setup.sh --install` |
+| リンクと Git の共有設定だけを再作成 | `./install_scripts/dotinstaller.sh link` |
+| リンクだけを検査 | `./install_scripts/dotinstaller.sh doctor` |
+| Nix の依存バージョンを更新し、Mac では Homebrew の対象も更新 | `./setup.sh --update` |
+
+`--install` はロックを維持します。Homebrew のバージョンはロック対象外で、通常の再適用では一括アップグレードしません。管理外パッケージや既存のデータベース、Intel 用の `Brewfile.intel` は削除しません。`--update` 後は `git diff -- nix/flake.lock` で変更を確認し、他のマシンに配布する場合はロックもコミットしてください。`nix/` は Nix ストアにコピーされるため、秘密情報は置かないでください。
+
+## 途中で止まった場合
+
+- **リンクの競合** — `doctor` が示した既存ファイルの内容を確認し、必要な設定を退避してから `link` と `doctor` を順に実行します。`~/.config` 自体は実ディレクトリにします。
+- **インストールの中断** — 原因を解消して同じ作業ツリーで `./setup.sh --install` を再実行します。nix-darwin が既存の `/etc` ファイルを検出した場合は、表示されたファイルと退避手順を確認してください。
+- **更新後の不具合** — Git で動作確認済みの Nix 定義とロックに戻し、`./setup.sh --install` を再実行します。Homebrew アプリや個人データのバージョンは戻りません。
 
 # Hardware
  
