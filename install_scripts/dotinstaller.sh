@@ -11,11 +11,11 @@ source "$LIB_DIR/pipeline.sh"
 helpmsg() {
   print_default "Usage: $(basename "${BASH_SOURCE[0]:-$0}") [install|update|link|doctor] [--help|-h]"
   print_default "  install: link dotfiles + install packages for the current OS [default]"
-  print_default "  update:  refresh OS-level packages"
+  print_default "  update:  update nix/flake.lock and refresh managed packages"
   print_default "  link:    only symlink dotfiles and set git include"
   print_default "  doctor:  check symlink layout (read-only)"
   print_default ""
-  print_default "Supported OS: macOS (Homebrew) and Linux/Debian-family (apt)."
+  print_default "Supported OS: macOS (Apple Silicon) and Linux (x86_64, aarch64)."
 }
 
 # Compose the pipeline for a given (mode, os) pair.
@@ -26,10 +26,10 @@ pipeline_for() {
   case "$mode:$os" in
     link:*)          echo link gitconfig ;;
     doctor:*)        echo doctor ;;
-    install:macos)   echo link gitconfig homebrew brewfile fonts mac-defaults aquaskk ;;
-    install:linux)   echo link gitconfig apt neovim deno fonts ;;
-    update:macos)    echo brewfile-update ;;
-    update:linux)    echo apt-update ;;
+    install:macos)   echo nix nix-profile link gitconfig homebrew brewfile mac-defaults aquaskk ;;
+    install:linux)   echo nix nix-profile link gitconfig ;;
+    update:macos)    echo nix-update nix-profile brewfile-update ;;
+    update:linux)    echo nix-update nix-profile ;;
     *)
       print_error "unsupported combination: mode=$mode os=$os"
       return 1
@@ -51,6 +51,17 @@ main() {
 
   local os
   os="$(current_os)"
+  if [[ "$mode" == install || "$mode" == update ]]; then
+    case "$os:$(uname -m)" in
+      macos:arm64|linux:aarch64|linux:x86_64) ;;
+      *) print_error "Unsupported Nix platform: $os $(uname -m)"; exit 1 ;;
+    esac
+  fi
+  # Each step runs in a new shell, including the one after installation.
+  export PATH="$DOTFILES_PROFILE/bin:$PATH:$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin"
+  if [[ "$os" == macos ]]; then
+    export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+  fi
   if [[ "$os" == "unknown" ]]; then
     print_error "unsupported OS: $(uname)"
     exit 1

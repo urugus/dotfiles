@@ -1,25 +1,36 @@
-# Install
+# セットアップ
 
-1. Download
-  
-```
+Apple Silicon Mac と Linux（x86_64 / aarch64）で使えます。[共通の CLI とフォント](nix/common.nix) は Nix で管理します。macOS では [Brewfile](.config/brewfile/Brewfile) の残りのツールとアプリを Homebrew Bundle で導入します。
+
+## 初回インストール
+
+- macOS では `xcode-select --install` で Command Line Tools を準備し、インストール完了後に進めます。
+- Linux では Bash、Git、curl、CA 証明書、tar、xz が必要です。Nix が未導入の場合は systemd と sudo を使える環境で実行します。
+- 管理者権限を使える一般ユーザーで実行します。Nix がなければ [公式インストーラー](https://nixos.org/download/) でマルチユーザー版を、Mac で Homebrew がなければ Homebrew も導入します。両インストーラーは実行前に SHA-256 を照合します。
+
+```sh
 git clone https://github.com/urugus/dotfiles.git
 cd dotfiles
-```
-
-2. Setup
-
-```
 ./setup.sh --install
-```
-
-3. Check links
-
-```
 ./install_scripts/dotinstaller.sh doctor
 ```
 
-Only git-tracked entries are linked: top-level dotfiles to `~/`, and each child of `.config/` to `~/.config/<name>`. `~/.config` itself must be a real directory, not a symlink to this repo.
+クローン先は任意です。ホーム直下の管理対象と `~/.config/` の各設定を作業ツリーにリンクします。既存ファイルや別のリンクは保持します。`doctor` で競合が報告されたら、必要な設定を退避してから `./install_scripts/dotinstaller.sh link` を再実行してください。`~/.config` 自体は実ディレクトリにします。
+
+インストール後にターミナルを開き直してください。ログインシェルは変更しません。Linux で初めて Zsh を使う場合は `"${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles/bin/zsh" -l` で起動できます。Zinit とプラグインは初回起動時に取得します。
+
+### macOS での注意点
+
+- Homebrew Bundle には Nix で提供済みの CLI とフォントを除いて渡します。外部 tap は記載した個別の formula と cask に信頼を付与します。実行前に [対象一覧](.config/brewfile/Brewfile) を確認してください。
+- 無効化された `postgresql@14` はスキップします。既存のデータベースや Intel 用の `Brewfile.intel` は変更しません。
+- App Store のアプリは自動導入しません。サインイン後、取得済みのアプリを選び、Brewfile の ID を使って `mas install 409201541`（Pages）などを実行します。
+- [mac_defaults.json](install_scripts/lib/dotinstaller/mac_defaults.json) のキーリピート、Dock、トラックパッド速度を適用し、Dock を再起動します。AquaSKK の設定をリンクします。入力履歴は保持するので、入力ソースはシステム設定で追加してください。
+
+## 更新と確認
+
+- `./setup.sh --install` は [flake.lock](nix/flake.lock) に固定した環境を再適用します。プロファイルは `$XDG_STATE_HOME/nix/profiles/dotfiles`（既定は `~/.local/state/nix/profiles/dotfiles`）です。
+- `./setup.sh --update` は Nix のロックを更新してプロファイルを再構築し、Mac では Homebrew Bundle の対象も更新します。`git diff -- nix/flake.lock` で変更を確認してください。管理外のパッケージは自動削除しません。
+- `nix --extra-experimental-features 'nix-command flakes' flake check --no-build --all-systems "path:$PWD/nix"` で全対象の Nix 定義を評価できます。Nix ストアに取り込まれる `nix/` 配下には秘密情報を置かないでください。
 
 # Hardware
  
@@ -38,7 +49,7 @@ Only git-tracked entries are linked: top-level dotfiles to `~/`, and each child 
 ## CUI
 
 - zsh
-- [packages](https://github.com/urugus/dotfiles/blob/master/.config/brewfile/Brewfile)
+- [CLI とフォント](nix/common.nix) / [macOS 用パッケージ](.config/brewfile/Brewfile)
 - [ghostty](https://ghostty.org/docs)
   - [config](https://github.com/urugus/dotfiles/tree/master/.config/ghostty)
 - たまに気分で [neovide](https://neovide.dev)

@@ -12,12 +12,13 @@ export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"
 if [ -f "$HOME/google-cloud-sdk/path.bash.inc" ]; then . "$HOME/google-cloud-sdk/path.bash.inc"; fi
 # The next line enables shell command completion for gcloud.
 if [ -f "$HOME/google-cloud-sdk/completion.bash.inc" ]; then . "$HOME/google-cloud-sdk/completion.bash.inc"; fi
-eval "$(rbenv init -)"
-eval "$(nodenv init -)"
+export PATH="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles/bin:$PATH"
+command -v rbenv >/dev/null && eval "$(rbenv init -)"
+command -v nodenv >/dev/null && eval "$(nodenv init -)"
 
 # bash
-export BA_DIR=$HOME/dotfiles/.config/bash
-export BA_RC_DIR=$HOME/dotfiles/.config/bash/rc
+export BA_DIR=$HOME/.config/bash
+export BA_RC_DIR=$BA_DIR/rc
 export BACKUP_DIR=$HOME/backup
 
 # SKK 
@@ -26,7 +27,8 @@ export AQUA_SKK_DIR=$HOME/Library/Application\ Support/AquaSKK
 # Variables
 # only ~/.bashrc or ~/.bash_profile
 if [[ $- == *i* ]]; then
-  export CURRENT_BRANCH=$(git branch --show-current)
+  CURRENT_BRANCH=$(git branch --show-current 2>/dev/null)
+  export CURRENT_BRANCH
 fi
 
 # git editor
@@ -38,10 +40,10 @@ export EDITOR=nvim
 export ANDROID_HOME=$HOME/Library/Android/sdk
 
 # Obsidian
-export VAULT="/Users/urugus/.local/share/nvim/zettelkasten"
+export VAULT="$HOME/.local/share/nvim/zettelkasten"
 
 ### Functions ###
-source $BA_RC_DIR/function.bash
+source "$BA_RC_DIR/function.bash"
 
 
 ### History settings ###
@@ -55,20 +57,22 @@ if [[ $- == *i* ]]; then
   HISTIGNORE=ls:cd:ll:lla:pwd:vi
 
   # backup skk user dictionary
-  backup_skk_dictionary
+  if [[ -f "$BACKUP_DIR/skk/skk-jisyo.utf8" && -d "$AQUA_SKK_DIR" ]]; then
+    backup_skk_dictionary
+  fi
 fi
 
 
 ### Aliases ###
-source $BA_RC_DIR/alias.bash
+source "$BA_RC_DIR/alias.bash"
 
 
 ### BindKeys ###
-source $BA_RC_DIR/bindkey.bash
+source "$BA_RC_DIR/bindkey.bash"
 
 
 ### Plugins ###
-source $BA_RC_DIR/pluginlist.bash
+source "$BA_RC_DIR/pluginlist.bash"
 
 if [ -f "/google/devshell/bashrc.google" ]; then
   source "/google/devshell/bashrc.google"

@@ -117,6 +117,10 @@
 !/install.sh
 !/install_scripts/
 !/install_scripts/**
+!/nix/
+/nix/*
+!/nix/*.nix
+!/nix/flake.lock
 
 ## scripts
 !/scripts

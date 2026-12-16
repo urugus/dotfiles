@@ -3,16 +3,20 @@
 #--------------------------------------------------#
 
 # Locale Configuration
-# Override macOS system locale (en_JP) which is not a valid POSIX locale
-# This fixes "setlocale: LC_ALL: cannot change locale" errors
-export LC_ALL=en_US.UTF-8
-export LANG=en_US.UTF-8
+if [[ "$OSTYPE" == darwin* ]]; then
+  export LC_ALL=en_US.UTF-8
+  export LANG=en_US.UTF-8
+fi
 
 # XDG
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+
+if [[ ! -f /etc/fonts/fonts.conf && -f "$XDG_STATE_HOME/nix/profiles/dotfiles/etc/fonts/fonts.conf" ]]; then
+  export FONTCONFIG_FILE="${FONTCONFIG_FILE:-$XDG_STATE_HOME/nix/profiles/dotfiles/etc/fonts/fonts.conf}"
+fi
 
 export ZDOTDIR=$HOME/.config/zsh
 export ZHOMEDIR=$HOME/.config/zsh
@@ -38,9 +42,12 @@ typeset -U path PATH manpath sudo_path
 
 # paths
 path=(
+  $XDG_STATE_HOME/nix/profiles/dotfiles/bin(N-/)
+  $HOME/.nix-profile/bin(N-/)
+  /nix/var/nix/profiles/default/bin(N-/)
   $HOME/.ghcup/bin(N-/)
-  /opt/homebrew/bin
-  /usr/local/bin
+  /opt/homebrew/bin(N-/)
+  /usr/local/bin(N-/)
   $HOME/.rbenv/shims
   $HOME/.local/share/zsh/zinit/polaris/bin(N-/)
   $HOME/bin(N-/)

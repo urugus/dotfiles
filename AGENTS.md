@@ -10,12 +10,12 @@ No backwords-compat shims or fallback paths unless they comes free without addin
 - `.config/nvim/` hosts the Neovim profile; Lua modules under `lua/rc/` define plugins, keymaps, and options.
 - `.config/zsh/rc/` splits shell setup into focused fragments (`alias.zsh`, `bindkey.zsh`, etc.) while helpers live under `.config/zsh/functions/`.
 - `.config/wezterm/` and `.config/ghostty/` hold terminal themes; update both when changing keymaps or palettes.
-- `install_scripts/` houses provisioning; `dotinstaller.sh` composes per-OS pipelines (macOS → Homebrew/Brewfile/mac defaults, Linux → apt) from leaf steps under `lib/dotinstaller/steps/`. `lib/dotinstaller/pipeline.sh` is the composite runner.
+- `nix/` defines the shared CLI and font profile. `install_scripts/dotinstaller.sh` composes the per-OS pipelines from steps under `lib/dotinstaller/steps/`. `lib/dotinstaller/pipeline.sh` is the composite runner.
 - `.github/workflows/gitguardian.yml` runs GitGuardian on push/PR; keep secrets out of version control.
 
 ## Build, Test, and Development Commands
-- `./setup.sh --install` bootstraps the current host (macOS: Homebrew + Brewfile + mac defaults; Linux/Debian-family: apt) and links dotfiles.
-- `./setup.sh --update` refreshes OS-level packages (`brew file update` on macOS, `apt upgrade` on Linux).
+- `./setup.sh --install` builds the locked Nix profile and links dotfiles. Apple Silicon Macs also run Homebrew Bundle, macOS defaults and AquaSKK setup.
+- `./setup.sh --update` updates `nix/flake.lock`, rebuilds the profile and updates Homebrew Bundle dependencies on macOS.
 - `./install_scripts/dotinstaller.sh link` relinks configs without reinstalling packages, ideal for local iteration.
 - `mise run rs` / `mise run rc` trigger the Docker-backed Ruby tasks from `.config/mise/config.toml`; ensure the companion compose services are up.
 - `stylua .config/nvim` keeps Lua formatting consistent with `stylua.toml`; add `--check` to gate CI.
@@ -27,6 +27,7 @@ No backwords-compat shims or fallback paths unless they comes free without addin
 - Append new Brewfile entries alphabetically to reduce merge noise.
 
 ## Testing Guidelines
+- `./install_scripts/test.sh` exercises link, doctor and Brewfile filtering offline in a temporary home.
 - After editing provisioning scripts, run `./install_scripts/dotinstaller.sh link` and launch a fresh shell to confirm prompts, aliases, and environment hooks.
 - Validate Neovim updates with `nvim --headless "+Lazy sync" +qa` to ensure plugin specs resolve cleanly.
 - Use `mise run rr` to execute Dockerized RSpec and RuboCop when touching shared Ruby tooling.
