@@ -30,13 +30,12 @@ function M.setup()
   truncate_large_lsp_log()
   diagnostic.setup()
   attach.setup_autocmd()
-
-  require("mason-lspconfig").setup({
-    ensure_installed = servers.ensure_installed,
-    automatic_enable = false,
-  })
-
   servers.setup()
+
+  -- LSP は最初の FileType から起動し、インストール状況の確認だけ後に回す。
+  vim.schedule(function()
+    require("lazy").load({ plugins = { "mason-lspconfig.nvim" } })
+  end)
 end
 
 return M

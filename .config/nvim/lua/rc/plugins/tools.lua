@@ -34,12 +34,21 @@ return {
   -- Git / VCS
   {
     "NeogitOrg/neogit",
-    event = "VeryLazy",
+    cmd = { "Neogit", "NeogitCommit", "NeogitLogCurrent", "NeogitResetState" },
+    event = "SessionLoadPre", -- Neogit の SessionLoadPost を復元前に登録する
     config = conf("rc/pluginconfig/neogit"),
   },
   {
     "sindrets/diffview.nvim",
-    event = "VeryLazy",
+    cmd = {
+      "DiffviewOpen",
+      "DiffviewFileHistory",
+      "DiffviewClose",
+      "DiffviewFocusFiles",
+      "DiffviewToggleFiles",
+      "DiffviewRefresh",
+      "DiffviewLog",
+    },
   },
   { "akinsho/git-conflict.nvim", event = "BufReadPre" },
   {
