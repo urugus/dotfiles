@@ -69,9 +69,7 @@ end
 
 function M.location(method)
   return function()
-    local clients = vim.tbl_filter(function(client)
-      return client:supports_method(method, 0)
-    end, vim.lsp.get_clients({ bufnr = 0 }))
+    local clients = vim.lsp.get_clients({ bufnr = 0, method = method })
     local client = clients[1]
     local label = method_label(method)
     if not client then

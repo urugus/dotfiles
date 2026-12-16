@@ -1,14 +1,11 @@
-local shared = require("rc.plugins.shared")
-local conf = shared.conf
+local conf = require("rc.plugins.shared").conf
 
 return {
   -- Data display / utilities
   {
     "hat0uma/csvview.nvim",
     ft = { "csv" },
-    config = function()
-      require("csvview").setup()
-    end,
+    opts = {},
   },
   {
     "MeanderingProgrammer/render-markdown.nvim",
@@ -28,7 +25,7 @@ return {
   {
     "HakonHarnes/img-clip.nvim",
     event = "VeryLazy",
-    config = conf("rc/pluginconfig/img-clip"),
+    config = conf("rc.pluginconfig.img-clip"),
   },
 
   -- Git / VCS
@@ -36,7 +33,7 @@ return {
     "NeogitOrg/neogit",
     cmd = { "Neogit", "NeogitCommit", "NeogitLogCurrent", "NeogitResetState" },
     event = "SessionLoadPre", -- Neogit の SessionLoadPost を復元前に登録する
-    config = conf("rc/pluginconfig/neogit"),
+    config = conf("rc.pluginconfig.neogit"),
   },
   {
     "sindrets/diffview.nvim",
@@ -54,7 +51,7 @@ return {
   {
     "lewis6991/gitsigns.nvim",
     event = "VeryLazy",
-    config = conf("rc/pluginconfig/gitsigns"),
+    config = conf("rc.pluginconfig.gitsigns"),
   },
 
   -- Lua libraries (lazy loaded, pulled in by dependents)
@@ -65,7 +62,7 @@ return {
   {
     "akinsho/toggleterm.nvim",
     cmd = "ToggleTerm",
-    config = conf("rc/pluginconfig/toggleterm"),
+    config = conf("rc.pluginconfig.toggleterm"),
   },
   {
     "nvim-neo-tree/neo-tree.nvim",
@@ -76,7 +73,7 @@ return {
       "MunifTanjim/nui.nvim",
       "nvim-tree/nvim-web-devicons",
     },
-    config = conf("rc/pluginconfig/neo-tree"),
+    config = conf("rc.pluginconfig.neo-tree"),
   },
 
   -- GitHub / collaboration
@@ -84,7 +81,7 @@ return {
     "pwntester/octo.nvim",
     dependencies = { "folke/snacks.nvim" },
     cmd = "Octo",
-    config = conf("rc/pluginconfig/octo"),
+    opts = { picker = "snacks" },
   },
 
   -- GUI / media

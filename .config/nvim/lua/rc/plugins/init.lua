@@ -1,5 +1,5 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   local lazyrepo = "https://github.com/folke/lazy.nvim.git"
   -- Supply-chain hardening: pin to a specific commit instead of --branch=stable
   -- Commit from lazy-lock.json; update both when upgrading lazy.nvim
@@ -27,7 +27,6 @@ local lazy_opts = {
   checker = { enabled = false },
   performance = {
     cache = { enabled = true },
-    profiling = { enabled = true },
     rtp = {
       disabled_plugins = {
         "gzip",

@@ -57,6 +57,20 @@ local function treesitter_textobject_maps()
   return maps
 end
 
+-- キーを押すまで picker / ufo のモジュールを読み込まない。
+local function picker(name, opts)
+  return function()
+    -- Snacks が引数に source などを書き込むため、呼び出しごとにコピーする。
+    require("snacks").picker[name](vim.deepcopy(opts))
+  end
+end
+
+local function fold(action)
+  return function()
+    require("ufo")[action]()
+  end
+end
+
 return function()
   set({
     ------------------------------------------------------------
@@ -97,15 +111,6 @@ return function()
     { "n", ">>", "<Cmd>BufferLineMoveNext<CR>" },
     { "n", "<C-S-F2>", "<Cmd>BufferLineMovePrev<CR>" },
     { "n", "<C-S-F3>", "<Cmd>BufferLineMoveNext<CR>" },
-    { "n", "<Space>1", "<Cmd>BufferLineGoToBuffer 1<CR>" },
-    { "n", "<Space>2", "<Cmd>BufferLineGoToBuffer 2<CR>" },
-    { "n", "<Space>3", "<Cmd>BufferLineGoToBuffer 3<CR>" },
-    { "n", "<Space>4", "<Cmd>BufferLineGoToBuffer 4<CR>" },
-    { "n", "<Space>5", "<Cmd>BufferLineGoToBuffer 5<CR>" },
-    { "n", "<Space>6", "<Cmd>BufferLineGoToBuffer 6<CR>" },
-    { "n", "<Space>7", "<Cmd>BufferLineGoToBuffer 7<CR>" },
-    { "n", "<Space>8", "<Cmd>BufferLineGoToBuffer 8<CR>" },
-    { "n", "<Space>9", "<Cmd>BufferLineGoToBuffer 9<CR>" },
 
     ------------------------------------------------------------
     -- bufdelete / no-neck-pain / neo-tree / sidebar / lualine
@@ -173,15 +178,8 @@ return function()
     -- LSP (rc.lsp.locate 経由のジャンプ)
     { "n", "gd", lsp_location("textDocument/definition") },
     { "n", "gD", lsp_location("textDocument/declaration") },
-    {
-      "n",
-      "gr",
-      -- 参照は一覧で選ぶ (カーソル位置自身は除外。1 件だけなら直接ジャンプする)
-      function()
-        require("snacks").picker.lsp_references()
-      end,
-      { desc = "LSP references" },
-    },
+    -- 参照は一覧で選ぶ (カーソル位置自身は除外。1 件だけなら直接ジャンプする)
+    { "n", "gr", picker("lsp_references"), { desc = "LSP references" } },
     { "n", "gI", lsp_location("textDocument/implementation") },
     { "n", "gy", lsp_location("textDocument/typeDefinition") },
 
@@ -197,111 +195,29 @@ return function()
 
     ------------------------------------------------------------
     -- FuzzyFinder (snacks picker)
-    {
-      "n",
-      "<Leader><Leader>",
-      function()
-        require("snacks").picker.smart({ ignored = true, hidden = true })
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder].",
-      function()
-        require("snacks").picker.files({ ignored = true, hidden = true })
-      end,
-    },
+    { "n", "<Leader><Leader>", picker("smart", { ignored = true, hidden = true }) },
+    { "n", "[FuzzyFinder].", picker("files", { ignored = true, hidden = true }) },
     {
       "n",
       "[FuzzyFinder],",
-      function()
-        require("snacks").picker.buffers({
-          unloaded = true,
-          current = true,
-          sort_lastused = true,
-          win = {
-            list = { keys = { ["dd"] = "bufdelete" } },
-          },
-        })
-      end,
+      picker("buffers", {
+        unloaded = true,
+        current = true,
+        sort_lastused = true,
+        win = { list = { keys = { ["dd"] = "bufdelete" } } },
+      }),
     },
-    {
-      "n",
-      "[FuzzyFinder]h",
-      function()
-        require("snacks").picker.search_history()
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]r",
-      function()
-        require("snacks").picker.registers()
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]k",
-      function()
-        require("snacks").picker.keymaps()
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]/",
-      function()
-        require("snacks").picker.grep({ cmd = "rg", regex = true, live = true })
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]sw",
-      function()
-        require("snacks").picker.grep_word({ cmd = "rg", live = true })
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]ss",
-      function()
-        require("snacks").picker.lsp_symbols({ live = true })
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]gl",
-      function()
-        require("snacks").picker.git_log({ live = true })
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]n",
-      function()
-        require("snacks").picker.notifications()
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]m",
-      function()
-        require("snacks").picker.marks()
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]p",
-      function()
-        require("snacks").picker.projects()
-      end,
-    },
-    {
-      "n",
-      "[FuzzyFinder]sp",
-      function()
-        require("snacks").picker.spelling()
-      end,
-    },
+    { "n", "[FuzzyFinder]h", picker("search_history") },
+    { "n", "[FuzzyFinder]r", picker("registers") },
+    { "n", "[FuzzyFinder]k", picker("keymaps") },
+    { "n", "[FuzzyFinder]/", picker("grep", { cmd = "rg", regex = true, live = true }) },
+    { "n", "[FuzzyFinder]sw", picker("grep_word", { cmd = "rg", live = true }) },
+    { "n", "[FuzzyFinder]ss", picker("lsp_symbols", { live = true }) },
+    { "n", "[FuzzyFinder]gl", picker("git_log", { live = true }) },
+    { "n", "[FuzzyFinder]n", picker("notifications") },
+    { "n", "[FuzzyFinder]m", picker("marks") },
+    { "n", "[FuzzyFinder]p", picker("projects") },
+    { "n", "[FuzzyFinder]sp", picker("spelling") },
 
     ------------------------------------------------------------
     -- vim-matchup
@@ -315,38 +231,10 @@ return function()
 
     ------------------------------------------------------------
     -- nvim-ufo
-    {
-      "n",
-      "[ufo]R",
-      function()
-        require("ufo").openAllFolds()
-      end,
-      { desc = "Open all folds" },
-    },
-    {
-      "n",
-      "[ufo]M",
-      function()
-        require("ufo").closeAllFolds()
-      end,
-      { desc = "Close all folds" },
-    },
-    {
-      "n",
-      "[ufo]r",
-      function()
-        require("ufo").openFoldsExceptKinds()
-      end,
-      { desc = "Open folds except kinds" },
-    },
-    {
-      "n",
-      "[ufo]m",
-      function()
-        require("ufo").closeFoldsWith()
-      end,
-      { desc = "Close folds with level" },
-    },
+    { "n", "[ufo]R", fold("openAllFolds"), { desc = "Open all folds" } },
+    { "n", "[ufo]M", fold("closeAllFolds"), { desc = "Close all folds" } },
+    { "n", "[ufo]r", fold("openFoldsExceptKinds"), { desc = "Open folds except kinds" } },
+    { "n", "[ufo]m", fold("closeFoldsWith"), { desc = "Close folds with level" } },
 
     ------------------------------------------------------------
     -- skkeleton (<Plug> なので remap 必須)
@@ -367,6 +255,10 @@ return function()
     { "n", "tf", '<Cmd>execute v:count1 . "ToggleTerm direction=float"<CR>' },
     { "n", "tb", '<Cmd>execute v:count1 . "ToggleTerm direction=tab"<CR>' },
   })
+
+  for i = 1, 9 do
+    vim.keymap.set("n", "<Space>" .. i, "<Cmd>BufferLineGoToBuffer " .. i .. "<CR>", { silent = true })
+  end
 
   set(treesitter_textobject_maps())
 end

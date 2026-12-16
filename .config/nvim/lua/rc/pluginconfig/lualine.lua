@@ -1,4 +1,6 @@
-local sections_1 = {
+local lualine = require("lualine")
+
+local git_sections = {
   lualine_a = { "mode" },
   lualine_b = { { "filetype", icon_only = true }, { "filename", path = 1 } },
   lualine_c = {},
@@ -7,7 +9,7 @@ local sections_1 = {
   lualine_z = { "location" },
 }
 
-local sections_2 = {
+local file_sections = {
   lualine_a = { "mode" },
   lualine_b = { "" },
   lualine_c = { { "filetype", icon_only = true }, { "filename", path = 1 } },
@@ -18,39 +20,18 @@ local sections_2 = {
 
 -- キーマップ (<Leader>ul) は rc/keymaps/plugins.lua にある
 vim.api.nvim_create_user_command("LualineToggle", function()
-  local lualine_require = require("lualine_require")
-  local modules = lualine_require.lazy_require({ config_module = "lualine.config" })
-  local utils = require("lualine.utils.utils")
-
-  local current_config = modules.config_module.get_config()
-  if vim.inspect(current_config.sections) == vim.inspect(sections_1) then
-    current_config.sections = utils.deepcopy(sections_2)
-  else
-    current_config.sections = utils.deepcopy(sections_1)
-  end
-  require("lualine").setup(current_config)
+  local config = lualine.get_config()
+  config.sections = vim.deep_equal(config.sections, git_sections) and file_sections or git_sections
+  lualine.setup(config)
 end, { desc = "Toggle lualine sections" })
 
 -- nordfox
-local colors = {
-  black = "#3b4252",
-  red = "#bf616a",
-  green = "#a3be8c",
-  yellow = "#ebcb8b",
-  blue = "#81a1c1",
-  magenta = "#b48ead",
-  cyan = "#88c0d0",
-  white = "#e5e9f0",
-  foreground = "#b9bfca",
-  background = "#2e3440",
-}
-
 local terminal_status_colors = {
-  Running = colors.yellow,
-  Finished = colors.magenta,
-  Success = colors.blue,
-  Error = colors.red,
-  Command = colors.green,
+  Running = "#ebcb8b",
+  Finished = "#b48ead",
+  Success = "#81a1c1",
+  Error = "#bf616a",
+  Command = "#a3be8c",
 }
 
 local function get_exit_status()
@@ -96,7 +77,7 @@ local function get_terminal_status()
   end
   local status = terminal_status()
   vim.api.nvim_set_hl(0, "LualineToggleTermStatus", {
-    fg = colors.background,
+    fg = "#2e3440",
     bg = terminal_status_colors[status],
   })
   return status
@@ -114,7 +95,7 @@ local my_toggleterm = {
   filetypes = { "toggleterm" },
 }
 
-require("lualine").setup({
+lualine.setup({
   options = {
     icons_enabled = true,
     theme = "vscode",
@@ -124,7 +105,7 @@ require("lualine").setup({
     always_divide_middle = true,
     globalstatus = true,
   },
-  sections = sections_1,
+  sections = git_sections,
   inactive_sections = {
     lualine_a = { "mode" },
     lualine_b = {},
