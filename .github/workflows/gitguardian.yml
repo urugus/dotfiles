@@ -12,8 +12,14 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           fetch-depth: 0 # fetch all history so multiple commits can be scanned
+      # Avoid Docker Hub rate limits on shared runners.
+      - name: Install ggshield
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ggshield"
+          "$RUNNER_TEMP/ggshield/bin/pip" install --only-binary=:all: \
+            'https://files.pythonhosted.org/packages/0b/a3/283f7ed2f20a80deee3be0fc544363c674917e88f665bc594adb9c280c12/ggshield-1.49.0-py3-none-any.whl#sha256=65e6a909523aaa29af3737947eaa3c12ddbece4939b1a787fe3024ef9b13f531'
       - name: GitGuardian scan
-        uses: GitGuardian/ggshield-action@8fc5e12b83a2f2a9f71b88bb12d0d5cf152b1689 # v1.49.0
+        run: '"$RUNNER_TEMP/ggshield/bin/ggshield" secret scan -v ci'
         env:
           GITHUB_PUSH_BEFORE_SHA: ${{ github.event.before }}
           GITHUB_PUSH_BASE_SHA: ${{ github.event.base }}
