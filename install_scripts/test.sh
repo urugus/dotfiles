@@ -45,6 +45,7 @@ cat > "$tmp/bin/brew" <<'MOCK'
 #!/usr/bin/env bash
 set -ue
 test "$*" = 'bundle install --file=- --no-upgrade'
+touch "$HOME/brew-called"
 cat
 MOCK
 chmod +x "$tmp/bin/brew"
@@ -55,4 +56,14 @@ if grep -E '^(brew "(jq|neovim|postgresql@14)"|appstore |tap )' "$tmp/bundle"; t
   echo "unexpected bundle entry" >&2
   exit 1
 fi
+
+# A malformed last line must prevent even a partial install.
+mkdir -p "$tmp/repo/.config/brewfile" "$tmp/repo/install_scripts"
+cp -R lib "$tmp/repo/install_scripts/"
+printf 'brew bat\nunsupported entry' > "$tmp/repo/.config/brewfile/Brewfile"
+if HOME="$tmp" PATH="$tmp/bin:$PATH" bash "$tmp/repo/install_scripts/lib/dotinstaller/steps/brewfile.sh"; then
+  echo "accepted a malformed Brewfile" >&2
+  exit 1
+fi
+test ! -e "$tmp/brew-called"
 echo "Smoke tests passed"

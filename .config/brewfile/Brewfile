@@ -175,9 +175,6 @@ brew openclaw/tap/gogcli
 tap oven-sh/bun
 brew oven-sh/bun/bun
 
-tap rcmdnk/file
-brew rcmdnk/file/brew-file
-
 tap supabase/tap
 brew supabase/tap/supabase
 

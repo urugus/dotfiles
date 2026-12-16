@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
 
 set -ue
-set -o pipefail
 
 LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LIB_DIR/utilfuncs.sh"
 source "$LIB_DIR/links.sh"
 
-# Stream the tracked brew-file inventory to Homebrew Bundle. Third-party
+# Convert the tracked brew-file inventory for Homebrew Bundle. Third-party
 # casks in this inventory are grouped under the tap that provides them.
 bundle() {
-  local kind name rest tap="" trust
-  while read -r kind name rest; do
+  local kind name rest tap="homebrew/core" trust
+  while read -r kind name rest || [[ -n "$kind" ]]; do
     case "$kind" in
       ''|'#'*|appstore) continue ;;
       tap|brew|cask) ;;
@@ -29,7 +28,7 @@ bundle() {
 
     case "$name" in
       postgresql@14) print_warning "Skipping disabled postgresql@14" >&2; continue ;;
-      rcmdnk/file/brew-file|font-plemol-jp|font-plemol-jp-nf) continue ;;
+      font-plemol-jp|font-plemol-jp-nf) continue ;;
       neovim|ripgrep) continue ;; # The Nix executables are nvim and rg.
     esac
     if [[ "$kind" == brew && -x "$DOTFILES_PROFILE/bin/$name" ]]; then
@@ -51,4 +50,6 @@ mode=--no-upgrade
 if [[ ${1:-} == --upgrade ]]; then
   mode=--upgrade
 fi
-bundle | brew bundle install --file=- "$mode"
+# Validate every entry before starting a process that can install packages.
+manifest=$(bundle)
+brew bundle install --file=- "$mode" <<< "$manifest"
