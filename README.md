@@ -1,6 +1,6 @@
 # セットアップ
 
-Apple Silicon Mac と Linux（x86_64 / aarch64）で使えます。[共通の CLI とフォント](nix/common.nix) は Nix で管理します。macOS では [Brewfile](.config/brewfile/Brewfile) の残りのツールとアプリを Homebrew Bundle で導入します。
+Apple Silicon Mac と Linux（x86_64 / aarch64）で使えます。[共通の CLI とフォント](nix/common.nix) は Nix で管理します。macOS では [追加の CLI](nix/darwin-packages.nix) も同じ Nix プロファイルに含め、[Brewfile](.config/brewfile/Brewfile) の残りのツールとアプリを Homebrew Bundle で導入します。
 
 ## 初回インストール
 
@@ -21,8 +21,10 @@ cd dotfiles
 
 ### macOS での注意点
 
-- Homebrew Bundle には Nix で提供済みの CLI とフォントを除いて渡します。外部 tap は記載した個別の formula と cask に信頼を付与します。実行前に [対象一覧](.config/brewfile/Brewfile) を確認してください。
-- 無効化された `postgresql@14` はスキップします。既存のデータベースや Intel 用の `Brewfile.intel` は変更しません。
+- フル構成には十分な空き容量が必要です。Nix の依存関係だけで展開後約 14 GiB（現在のロックでの概算）を使います。
+- Rust のツールチェーンは rustup で管理します。新規環境で必要な場合は `rustup default stable` を実行してください。
+- CLI とフォントは Nix に追加します。Homebrew Bundle は GUI アプリ、開発用ライブラリ、バージョン併用や連携のために必要なツールに使います。外部 tap は記載した個別の formula と cask に信頼を付与します。実行前に [対象一覧](.config/brewfile/Brewfile) を確認してください。
+- `postgresql@14` は新規に導入しません。既存のデータベースや Intel 用の `Brewfile.intel` は変更しません。
 - App Store のアプリは自動導入しません。サインイン後、取得済みのアプリを選び、Brewfile の ID を使って `mas install 409201541`（Pages）などを実行します。
 - [mac_defaults.json](install_scripts/lib/dotinstaller/mac_defaults.json) のキーリピート、Dock、トラックパッド速度を適用し、Dock を再起動します。AquaSKK の設定をリンクします。入力履歴は保持するので、入力ソースはシステム設定で追加してください。
 

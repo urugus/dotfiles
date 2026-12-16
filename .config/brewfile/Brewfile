@@ -1,122 +1,22 @@
-# tap repositories and their packages
+# macOS packages still installed via Homebrew. CLI tools and fonts live in nix/.
 
 tap homebrew/core
 
-brew act
-brew actionlint
-brew autojump
-brew automake
-brew aws-vault
-brew awscli
-brew bash
-brew bash-completion
-brew bat
 brew bzt
-brew cabal-install
-brew cheat
-brew circleci
-brew cmake
-brew cmatrix
-brew cocoapods
-brew colima
-brew cython
-brew direnv
 brew docker-completion
-brew docker-compose
 brew double-conversion
-brew duti
-brew emscripten
-brew eslint
-brew exercism
-brew fd
-brew ffmpeg
-brew fluid-synth
-brew fontforge
-brew fzf
 brew gcc
 brew gdbm
-brew gh
-brew ghc
-brew git-delta
-brew go
-brew gradle
-brew graphviz
-brew haskell-stack
-brew herdr
-brew hlint
-brew imagemagick
-brew jira-cli
-brew jj
-brew jpeg-xl
-brew jq
-brew keyring
-brew lazygit
-brew libmagic
 brew libpq
-brew lua
-brew luarocks
-brew marp-cli
-brew mas
-brew memcached
-brew mise
-brew mosh
 brew mvfst
 brew neovide
-brew neovim
-brew neovim-remote
-brew node
 brew node@22
-brew nodenv
 brew openssl@3
 brew openssl@4
-brew ormolu
-brew peco
-brew pipx
-brew pkgconf
-brew pnpm
-brew podman
-brew poetry
-brew poppler
-brew postgresql@14
-brew pyenv
-brew pygobject3
-brew python-build
-brew python-packaging
-brew python-setuptools
 brew python@3.13
-brew python@3.14
 brew python@3.15
-brew qpdf
 brew rbenv
-brew ripgrep
-brew ruby
-brew rust
-brew rustup
-brew scrcpy
-brew sevenzip
-brew shellcheck
-brew six
 brew solargraph
-brew speedtest-cli
-brew sqlite
-brew stylua
-brew tectonic
-brew tenv
-brew tig
-brew tmux
-brew tree
-brew tree-sitter
-brew ttyd
-brew uv
-brew vhs
-brew virtualenv
-brew watchman
-brew wget
-brew yarn
-brew yazi
-brew yuicompressor
-brew zola
-brew zoxide
 
 # Homebrew casks
 cask 1password-cli
@@ -127,8 +27,6 @@ cask chatgpt
 cask discord
 cask docker-desktop
 cask duet
-cask font-plemol-jp
-cask font-plemol-jp-nf
 cask gcloud-cli
 cask ghostty
 cask google-chrome
@@ -151,32 +49,14 @@ cask vivaldi
 cask wezterm
 cask zoom
 
-tap d-kuro/tap
-brew d-kuro/tap/gwq
-
 tap daipeihust/tap
 brew daipeihust/tap/im-select
-
-tap dotenvx/brew
-brew dotenvx/brew/dotenvx
-
-tap felixkratz/formulae
-brew felixkratz/formulae/borders
 
 tap grishka/grishka
 cask neardrop
 
 tap nikitabobko/tap
 cask aerospace
-
-tap openclaw/tap
-brew openclaw/tap/gogcli
-
-tap oven-sh/bun
-brew oven-sh/bun/bun
-
-tap supabase/tap
-brew supabase/tap/supabase
 
 tap suzuki-shunsuke/pinact
 cask pinact

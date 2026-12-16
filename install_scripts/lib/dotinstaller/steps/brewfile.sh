@@ -26,15 +26,6 @@ bundle() {
       continue
     fi
 
-    case "$name" in
-      postgresql@14) print_warning "Skipping disabled postgresql@14" >&2; continue ;;
-      font-plemol-jp|font-plemol-jp-nf) continue ;;
-      neovim|ripgrep) continue ;; # The Nix executables are nvim and rg.
-    esac
-    if [[ "$kind" == brew && -x "$DOTFILES_PROFILE/bin/$name" ]]; then
-      continue
-    fi
-
     trust=""
     if [[ "$tap" != homebrew/core && "$kind" == cask && "$name" != */* ]]; then
       name="$tap/$name"

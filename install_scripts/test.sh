@@ -38,9 +38,6 @@ if ./dotinstaller.sh doctor > "$tmp/conflict.log"; then
 fi
 
 # Capture the bundle without accessing Homebrew or its trust store.
-source lib/dotinstaller/utilfuncs.sh
-mkdir -p "$DOTFILES_PROFILE/bin"
-ln -s /bin/sh "$DOTFILES_PROFILE/bin/jq"
 cat > "$tmp/bin/brew" <<'MOCK'
 #!/usr/bin/env bash
 set -ue
@@ -52,7 +49,7 @@ chmod +x "$tmp/bin/brew"
 PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/brewfile.sh > "$tmp/bundle"
 grep -Fx 'cask "ghostty"' "$tmp/bundle"
 grep -Fx 'cask "urugus/tap/pullbell", trusted: true' "$tmp/bundle"
-if grep -E '^(brew "(jq|neovim|postgresql@14)"|appstore |tap )' "$tmp/bundle"; then
+if grep -E '^(brew "(jq|neovim|node|ripgrep|postgresql@14)"|cask "font-plemol-jp|appstore |tap )' "$tmp/bundle"; then
   echo "unexpected bundle entry" >&2
   exit 1
 fi
