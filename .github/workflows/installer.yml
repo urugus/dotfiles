@@ -1,0 +1,33 @@
+name: Installer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Shell and Nix checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Install shell tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zsh shellcheck
+      - name: Check scripts and worktree cleanup
+        run: |
+          shellcheck -S warning -e SC1090,SC1091 setup.sh install_scripts/*.sh install_scripts/lib/dotinstaller/{*.sh,steps/*.sh}
+          for file in .zshenv .config/zsh/.zshrc .config/zsh/rc/*.zsh; do zsh -n "$file"; done
+          zsh -f install_scripts/test-gwclean.zsh
+          ./install_scripts/test.sh
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          enable_kvm: false
+      - name: Evaluate all supported systems
+        run: nix flake check --no-build --no-update-lock-file --all-systems "path:$PWD/nix"
