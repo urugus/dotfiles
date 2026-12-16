@@ -2,7 +2,5 @@
 
 tap rbenv/tap
 
-brew lua
 brew luacheck
 brew rbenv/tap/openssl@1.0
-brew terraform
