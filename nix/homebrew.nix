@@ -1,18 +1,17 @@
+{ lib, dev, desktop, ... }:
 {
-  homebrew = {
+  homebrew = lib.mkIf (dev || desktop) {
     enable = true;
     onActivation.cleanup = "none";
 
-    brews = [
+    brews = lib.optionals dev [
       "bzt"
-      "daipeihust/tap/im-select"
       "docker-completion"
       "double-conversion"
       "gcc"
       "gdbm"
       "libpq"
       "mvfst"
-      "neovide"
       "node@22"
       "openssl@3"
       "openssl@4"
@@ -20,18 +19,24 @@
       "python@3.15"
       "rbenv"
       "solargraph"
+    ] ++ lib.optionals desktop [
+      "daipeihust/tap/im-select"
+      "neovide"
     ];
 
-    casks = [
-      "1password-cli"
+    casks = [ "1password-cli" ] ++ lib.optionals dev [
       "android-commandlinetools"
+      "gcloud-cli"
+      "ngrok"
+      "suzuki-shunsuke/pinact/pinact"
+      "temurin@21"
+    ] ++ lib.optionals desktop [
       "aquaskk"
       "bettershot"
       "chatgpt"
       "discord"
       "docker-desktop"
       "duet"
-      "gcloud-cli"
       "ghostty"
       "google-chrome"
       "grishka/grishka/neardrop"
@@ -40,16 +45,13 @@
       "linearmouse"
       "music-decoy"
       "neovide-app"
-      "ngrok"
       "nikitabobko/tap/aerospace"
       "notion"
       "obsidian"
       "orbstack"
       "qmk-toolbox"
       "raycast"
-      "suzuki-shunsuke/pinact/pinact"
       "tailscale-app"
-      "temurin@21"
       "typora"
       "unity-hub"
       "urugus/tap/nextroom"

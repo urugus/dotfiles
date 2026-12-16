@@ -7,13 +7,13 @@ SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 source "$SELF_DIR/install_scripts/lib/dotinstaller/utilfuncs.sh"
 
 helpmsg() {
-  print_default "Usage: $(basename "${BASH_SOURCE[0]:-$0}") --install|-i|--update|-u|--help|-h"
+  print_default "Usage: $(basename "${BASH_SOURCE[0]:-$0}") --install|-i|--update|-u [minimal|dev|desktop|full]"
   print_default "  --install: bootstrap the host (link + install packages for current OS)"
   print_default "  --update:  update nix/flake.lock and refresh managed packages"
   print_default "  default:   prints this help"
 }
 
-if (( $# != 1 )); then helpmsg; exit 1; fi
+if (( $# == 0 || $# > 2 )); then helpmsg; exit 1; fi
 case "$1" in
   -h|--help) helpmsg; exit 0 ;;
   -i|--install) mode=install ;;
@@ -21,4 +21,5 @@ case "$1" in
   *) print_error "[ERROR] Invalid argument '$1'"; helpmsg; exit 1 ;;
 esac
 
-exec "$SELF_DIR/install_scripts/dotinstaller.sh" "$mode"
+shift
+exec "$SELF_DIR/install_scripts/dotinstaller.sh" "$mode" "$@"

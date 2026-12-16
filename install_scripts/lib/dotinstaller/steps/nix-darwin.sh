@@ -5,8 +5,11 @@ set -ue
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/links.sh"
 
 target=mac
+if [[ "${DOTINSTALLER_PROFILE:-full}" != full ]]; then
+  target+="-$DOTINSTALLER_PROFILE"
+fi
 if [[ "$1" == update ]]; then
-  target=mac-update
+  target+="-update"
 fi
 
 # Use the same locked nix-darwin on first install and subsequent switches.

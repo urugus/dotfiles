@@ -65,11 +65,14 @@ set -ue
 echo "$*"
 MOCK
 chmod +x "$tmp/bin/nix" "$tmp/bin/sudo"
-for mode in install update; do
+for profile in full minimal dev desktop; do
   target=mac
-  if [[ "$mode" == update ]]; then target=mac-update; fi
-  cmd=$(PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/nix-darwin.sh "$mode")
-  [[ "$cmd" == "-H $HOME/rebuild/bin/darwin-rebuild switch --flake path:"*"/nix#$target --impure --no-update-lock-file" ]]
+  if [[ "$profile" != full ]]; then target+="-$profile"; fi
+  for mode in install update; do
+    if [[ "$mode" == update ]]; then target+="-update"; fi
+    cmd=$(DOTINSTALLER_PROFILE="$profile" PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/nix-darwin.sh "$mode")
+    [[ "$cmd" == "-H $HOME/rebuild/bin/darwin-rebuild switch --flake path:"*"/nix#$target --impure --no-update-lock-file" ]]
+  done
 done
 # Rust setup is only for new installations.
 cat > "$tmp/bin/rustup" <<'MOCK'
