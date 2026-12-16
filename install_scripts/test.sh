@@ -56,4 +56,27 @@ for mode in install update; do
   cmd=$(PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/nix-darwin.sh "$mode")
   [[ "$cmd" == "-H $HOME/rebuild/bin/darwin-rebuild switch --flake path:"*"/nix#$target --impure --no-update-lock-file" ]]
 done
+# Check first-run failures before any installer can be invoked.
+if ../setup.sh --install --help > "$tmp/args"; then
+  echo "accepted conflicting options" >&2
+  exit 1
+fi
+cat > "$tmp/bin/uname" <<'MOCK'
+#!/bin/sh
+echo Darwin
+MOCK
+cat > "$tmp/bin/xcode-select" <<'MOCK'
+#!/bin/sh
+exit 1
+MOCK
+chmod +x "$tmp/bin/uname" "$tmp/bin/xcode-select"
+if PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/preflight.sh install 2> "$tmp/error"; then
+  echo "accepted an unprepared Mac" >&2
+  exit 1
+fi
+if (( EUID == 0 )); then
+  grep -q 'without sudo' "$tmp/error"
+else
+  grep -q 'xcode-select --install' "$tmp/error"
+fi
 echo "Smoke tests passed"
