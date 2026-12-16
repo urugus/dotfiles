@@ -53,8 +53,6 @@
 ## neovim
 !/.config/nvim
 !/.config/nvim/**
-!/.config/.nvim
-!/.config/.nvim/**
 
 ## solargraph
 !/.config/solargraph
@@ -95,9 +93,6 @@
 ## powerline-shell
 !/.config/powerline-shell
 !/.config/powerline-shell/**
-
-## misc
-!/.config/README.md
 
 # global #
 !/.README.md
