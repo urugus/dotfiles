@@ -23,10 +23,15 @@ $HOME/.config/git/gitconfig_shared"
 export HOME="$tmp/other"
 export XDG_CONFIG_HOME="$HOME/.config" XDG_STATE_HOME="$HOME/.local/state"
 export GIT_CONFIG_GLOBAL="$HOME/.gitconfig"
-mkdir -p "$HOME"
+mkdir -p "$HOME/.config/git"
+echo '[foreign]' > "$HOME/.config/git/gitconfig_shared"
 echo original > "$HOME/.zshenv"
 ./dotinstaller.sh link
 test "$(cat "$HOME/.zshenv")" = original
+if git config --global --get-all include.path; then
+  echo "included a foreign gitconfig" >&2
+  exit 1
+fi
 if ./dotinstaller.sh doctor > "$tmp/conflict.log"; then
   echo "doctor missed a conflicting file" >&2
   exit 1
