@@ -19,6 +19,8 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-"$REPO_ROOT/.cache"}"
 
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
 
+nvim -l "$REPO_ROOT/scripts/test-neovim.lua"
+
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 

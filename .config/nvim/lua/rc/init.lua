@@ -1,8 +1,10 @@
 local M = {}
 
 local function load_local_configs()
-  -- Optional Lua add-ons under rc/myplugins/opt/*.lua (lazy-loaded)
   vim.schedule(function()
+    require("rc.myplugins.modes")
+
+    -- Optional Lua add-ons under rc/myplugins/opt/*.lua
     local opt_dir = vim.fn.stdpath("config") .. "/lua/rc/myplugins/opt"
     if vim.fn.isdirectory(opt_dir) == 1 then
       for _, file in ipairs(vim.fn.readdir(opt_dir, [[v:val =~ '\.lua$']])) do

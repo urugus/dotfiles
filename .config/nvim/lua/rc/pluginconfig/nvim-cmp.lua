@@ -1,4 +1,5 @@
 local cmp = require("cmp")
+cmp.register_source("skkeleton", require("rc.myplugins.cmp_skkeleton"))
 
 local has_words_before = function()
   local line, col = unpack(vim.api.nvim_win_get_cursor(0))

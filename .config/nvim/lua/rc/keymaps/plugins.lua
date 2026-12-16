@@ -65,6 +65,18 @@ local function picker(name, opts)
   end
 end
 
+local function map_search(key, desc)
+  vim.keymap.set({ "n", "v" }, key, function()
+    require("rc.myplugins.asterisk")(key)
+    -- 検索コマンドラインを経由しないので、件数表示を明示的に更新する。
+    if package.loaded.hlslens then
+      require("hlslens").start()
+    end
+  end, { silent = true, desc = desc })
+  -- 検索をモーションとして扱わず、保留中の編集をキャンセルしてから検索する。
+  vim.keymap.set("o", key, "<Esc>" .. key, { remap = true, silent = true })
+end
+
 local function fold(action)
   return function()
     require("ufo")[action]()
@@ -224,12 +236,6 @@ return function()
     { "o", "%", "]%", { remap = true } },
 
     ------------------------------------------------------------
-    -- vim-asterisk (<Plug> なので remap 必須)
-    { "", "g*", "<Plug>(asterisk-z*)", { remap = true } },
-    { "", "g#", "<Plug>(asterisk-z#)", { remap = true } },
-    { "", "*", "<Plug>(asterisk-gz*)", { remap = true } },
-
-    ------------------------------------------------------------
     -- nvim-ufo
     { "n", "[ufo]R", fold("openAllFolds"), { desc = "Open all folds" } },
     { "n", "[ufo]M", fold("closeAllFolds"), { desc = "Close all folds" } },
@@ -255,6 +261,10 @@ return function()
     { "n", "tf", '<Cmd>execute v:count1 . "ToggleTerm direction=float"<CR>' },
     { "n", "tb", '<Cmd>execute v:count1 . "ToggleTerm direction=tab"<CR>' },
   })
+
+  map_search("*", "Search forward")
+  map_search("g*", "Search word forward")
+  map_search("g#", "Search word backward")
 
   for i = 1, 9 do
     vim.keymap.set("n", "<Space>" .. i, "<Cmd>BufferLineGoToBuffer " .. i .. "<CR>", { silent = true })
