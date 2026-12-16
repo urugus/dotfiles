@@ -24,6 +24,7 @@ local function selection(mode, whole, delimiter)
     local regions = fn.getregionpos(first, last, opts)
     local start, finish = regions[1][1], regions[#regions][2]
     local before = fn.getline(start[2]):sub(1, start[3] - 1)
+    -- getregionpos の終端は選択した最後のバイトの列（例「日」だけなら 3）。
     local after = fn.getline(finish[2]):sub(finish[3] + 1)
     if boundary(fn.matchstr(text, "^."), fn.matchstr(before, ".$")) then
       pattern = [[\<]] .. pattern

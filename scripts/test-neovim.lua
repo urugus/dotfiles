@@ -24,6 +24,8 @@ keys("gg0gU*")
 assert(api.nvim_get_current_line() == "foo foobar foo", "保留中の編集をキャンセル")
 keys("2G0l*n")
 assert(vim.fn.col(".") == 14, "日本語の単語内位置")
+keys("2G0vg*n")
+assert(vim.fn.col(".") == 11, "「日本語」の「日」だけを選択して次の一致に移動")
 keys("3G0Vj*n")
 assert(vim.fn.line(".") == 5, "複数行をリテラル検索")
 
