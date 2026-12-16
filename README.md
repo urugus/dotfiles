@@ -42,6 +42,8 @@ Mac では [システム設定](nix/darwin.nix) と [Homebrew の導入対象](n
 - [flake.lock](nix/flake.lock) のバージョンで [共通 CLI とフォント](nix/common.nix) を導入します。Mac は [nix-darwin](https://github.com/nix-darwin/nix-darwin) の `darwin-rebuild switch` を sudo で実行し、[追加 CLI](nix/darwin-packages.nix)、Homebrew、キーリピート、Dock、トラックパッドも設定します。Linux はユーザー専用の Nix プロファイルを作ります。
 - `~/.zshenv` と `~/.config/` の各設定をリンクし、Git の共有設定を読み込むようにします。既存ファイルは上書きしません。最後に `doctor` がリンクを検査します。
 
+個人設定を移行する場合は、起動前に「個人設定を 1Password から復元する」を参照してください。
+
 ## 3. 起動を確認
 
 Mac ではターミナルを開き直します。Linux では以下で Zsh を起動できます。ログインシェルは自動変更しません。初回起動時に Zinit とプラグインを取得します。
@@ -87,6 +89,46 @@ nvim --version
 ## 日本語入力
 
 AquaSKK と Neovim の skkeleton はローカルの辞書を使います。個人辞書やバックアップは Git で管理せず、シェル起動時の同期も行いません。旧 yaskkserv2 は不要です。
+
+## 個人設定を 1Password から復元する
+
+初回の `--install` 後、対象アプリを開く前に必要な設定を復元します。自動セットアップからは保管庫を読みません。未導入なら [1Password デスクトップ](https://1password.com/downloads) を用意し、サインインして、[CLI 連携](https://developer.1password.com/docs/cli/app-integration/) を有効にします。Mac 以外や最小構成で `op` がない場合は先に 1Password CLI を導入してください。
+
+1. `op whoami` でアカウントを確認します。以下は個人用保管庫の名前が `Private` の場合です。複数アカウントでは先に `OP_ACCOUNT` を指定します。
+2. Zsh で次の関数を定義し、下の一覧から必要な行だけを実行します。親ディレクトリのリンクと既存のファイルは上書きしません。既存環境では内容を比較し、特に学習辞書は手動で統合します。
+
+```sh
+restore_document() (
+  set -eu
+  umask 077
+  local dest="$HOME/$2" dir="$HOME/${2%/*}"
+  [[ "$2" == */* ]] || dir="$HOME"
+  if [[ -e "$dest" || -L "$dest" || -L "$dir" || -L "$HOME/.config" ]]; then
+    echo "skip $dest" >&2
+    return 1
+  fi
+  mkdir -p "$dir"
+  op document get "dotfiles/$1" --vault Private --out-file "$dest" --file-mode 0600
+)
+```
+
+```sh
+restore_document gitconfig.user .gitconfig.user
+restore_document ssh-config .ssh/config
+restore_document zshenv.local .zshenv.local
+restore_document gwq.toml .config/gwq/config.toml
+restore_document herdr.toml .config/herdr/config.toml
+restore_document bordersrc .config/borders/bordersrc && chmod 700 ~/.config/borders/bordersrc
+restore_document linearmouse.json .config/linearmouse/linearmouse.json
+restore_document skk-jisyo .skk-jisyo
+restore_document skk-jisyo.utf8 "Library/Application Support/AquaSKK/skk-jisyo.utf8"
+```
+
+3. シェルや Borders が実行するファイルは信頼できる内容か確認してから起動します。gwq の作業ディレクトリ、LinearMouse のデバイス指定、SSH のパスも新しい Mac に合わせてください。Herdr のソケット・ログ・セッションは移行しません。
+4. SSH 秘密鍵は [1Password SSH エージェント](https://developer.1password.com/docs/ssh/agent/) で管理します。利用する鍵を 1Password の SSH Key 項目に登録し、エージェントを有効にして公開鍵が利用できることを確認します。SSH 設定の復元だけでは鍵は移りません。接続確認まで旧環境の鍵を保管してください。
+5. GitHub CLI、AWS、Google Cloud、Claude Code、Codex は新しい端末で再ログインします。トークンやキーチェーンはコピーしません。Raycast はアプリの同期機能か設定エクスポートで移行し、書き出したファイルは個人用保管庫に保管します。
+
+書類は保存時点のコピーです。移行直前に変更があれば [op document edit](https://developer.1password.com/docs/cli/reference/management-commands/document/) で対応する書類を更新します。たとえば `op document edit dotfiles/zshenv.local ~/.zshenv.local --vault Private` を使います。Git の書類には氏名・メールを含む `[user]` だけを保存し、認証情報や端末固有のパスを含む `~/.gitconfig` 全体は保存しません。
 
 ## Git
 
