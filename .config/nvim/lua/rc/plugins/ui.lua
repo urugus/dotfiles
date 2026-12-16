@@ -49,6 +49,13 @@ return {
         tailwind = { enable = true, lsp = { enable = true } },
       },
     },
+    config = function(_, opts)
+      local colorizer = require("colorizer")
+      colorizer.setup(opts)
+      if vim.bo.buftype == "" and vim.bo.filetype ~= "" then
+        colorizer.attach_to_buffer()
+      end
+    end,
   },
   {
     "folke/todo-comments.nvim",

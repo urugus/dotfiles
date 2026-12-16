@@ -38,12 +38,9 @@ return {
     "HiPhish/rainbow-delimiters.nvim",
     event = "VeryLazy",
     config = function()
-      local buf = vim.api.nvim_get_current_buf()
-      local name = vim.api.nvim_buf_get_name(buf)
-      -- 未変更かつファイル名があるバッファのみリロードして再ハイライト
-      -- 変更中や無名バッファはプラグインが自動でハイライトするため何もしない
-      if name ~= "" and not vim.bo[buf].modified then
-        vim.cmd.edit()
+      -- 最初の FileType は発火済み。ファイルを読み直さずに色を付ける。
+      if vim.bo.buftype == "" and vim.bo.filetype ~= "" then
+        require("rainbow-delimiters").enable(0)
       end
     end,
   },
@@ -61,7 +58,8 @@ return {
   -- Text objects / surround
   {
     "andymass/vim-matchup",
-    event = "VeryLazy",
+    -- 最初のファイルでも after/ftplugin と FileType を有効にする。
+    event = { "BufReadPre", "BufNewFile", "VeryLazy" },
     config = conf("rc/pluginconfig/vim-matchup"),
   },
   {

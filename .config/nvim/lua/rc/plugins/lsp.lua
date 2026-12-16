@@ -51,18 +51,21 @@ return {
 
   -- LSP core
   {
-    "mason-org/mason-lspconfig.nvim",
-    dependencies = {
-      "mason-org/mason.nvim",
-      "neovim/nvim-lspconfig",
-    },
+    "neovim/nvim-lspconfig",
+    dependencies = { "mason-org/mason.nvim" },
     event = { "BufReadPre", "BufNewFile" },
     config = conf("rc/lsp"),
   },
   {
-    "neovim/nvim-lspconfig",
-    lazy = true,
-    config = false,
+    "mason-org/mason-lspconfig.nvim",
+    dependencies = { "neovim/nvim-lspconfig" },
+    cmd = { "LspInstall", "LspUninstall" },
+    opts = function()
+      return {
+        ensure_installed = require("rc.lsp.servers").ensure_installed,
+        automatic_enable = false,
+      }
+    end,
   },
 
   -- LSP UI
