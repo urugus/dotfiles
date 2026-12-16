@@ -30,7 +30,6 @@ brew eslint
 brew exercism
 brew fd
 brew ffmpeg
-brew fish
 brew fluid-synth
 brew fontforge
 brew fzf
