@@ -159,7 +159,10 @@ restore_document skk-jisyo.utf8 "Library/Application Support/AquaSKK/skk-jisyo.u
 | 最新のリポジトリ構成を反映 | `git pull --ff-only && ./setup.sh --install` |
 | リンクと Git の共有設定だけを再作成 | `./install_scripts/dotinstaller.sh link` |
 | リンクだけを検査 | `./install_scripts/dotinstaller.sh doctor` |
+| 移行後の環境を検査 | `./install_scripts/dotinstaller.sh doctor full` |
 | Nix の依存バージョンを更新し、Mac では Homebrew の対象も更新 | `./setup.sh --update` |
+
+`doctor full` はリンク、Nix ストア、管理下の共通 CLI、Mac で有効な SKK 辞書の欠落をエラーにします。Git の氏名・メール設定、SSH・GitHub CLI などのファイルの有無、1Password SSH エージェントのソケット、個人辞書、Homebrew の同名コマンドについては警告のみです。認証の有効性や保管庫の中身は調べません。
 
 `--install` はロックを維持します。Homebrew のバージョンはロック対象外で、通常の再適用では一括アップグレードしません。管理外パッケージや既存のデータベース、Intel 用の `Brewfile.intel` は削除しません。`--update` 後は `git diff -- nix/flake.lock` で変更を確認し、他のマシンに配布する場合はロックもコミットしてください。`nix/` は Nix ストアにコピーされるため、秘密情報は置かないでください。
 
