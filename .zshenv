@@ -26,12 +26,6 @@ export ZDATADIR=$XDG_DATA_HOME/zsh
 export ZCACHEDIR=$XDG_CACHE_HOME/zsh
 export ZINIT_PLUGINS_DIR="${ZDATADIR}/zinit/plugins"
 
-
-# Backup
-export BACKUP_DIR=$HOME/backup
-export AQUA_SKK_DIR=$HOME/Library/Application\ Support/AquaSKK
-
-
 # editor
 export EDITOR="nvim"
 

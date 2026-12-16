@@ -47,18 +47,6 @@ source "$ZRCDIR/bindkey.zsh"
 #--------------------------------------------------------------#
 source "$ZRCDIR/function.zsh"
 
-
-#--------------------------------------------------------------#
-##           Before Actions                                   ## 
-#--------------------------------------------------------------#
-# backup history
-# if [[ $- == *i* ]]; then
-#   # backup skk user dictionary
-#   restore_backup_all
-# fi
-
-
-
 # Added by Antigravity
 [[ -d "$HOME/.antigravity/antigravity/bin" ]] && path=("$HOME/.antigravity/antigravity/bin" $path)
 

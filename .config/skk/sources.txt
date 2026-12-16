@@ -1,2 +1,0 @@
-${HOME}/Library/Application Support/AquaSKK/SKK-JISYO.utf8
-${HOME}/backup/skk/skk-jisyo.utf8
