@@ -3,12 +3,14 @@
   packages = with pkgs; [
     bat
     curl
+    delta
     deno
     direnv
     fd
     fzf
     gh
     git
+    git-lfs
     jq
     lazygit
     lua

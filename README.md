@@ -88,6 +88,10 @@ nvim --version
 
 AquaSKK と Neovim の skkeleton はローカルの辞書を使います。個人辞書やバックアップは Git で管理せず、シェル起動時の同期も行いません。旧 yaskkserv2 は不要です。
 
+## Git
+
+共有設定は Neovim、delta、zdiff3 と Git LFS を使用します。`~/.gitconfig.user` に保存した氏名・メールは共有設定から読み込みます。既存の `~/.gitconfig` の値が優先される場合は `git config --show-origin --get user.email` で確認してください。リンクのみ行う場合は Git LFS と delta も用意します。
+
 ## 再適用と更新
 
 `cd ~/dotfiles` で作業ツリーに移動してから実行してください。
