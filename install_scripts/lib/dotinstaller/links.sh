@@ -2,10 +2,9 @@
 
 # Shared helpers for the link and doctor steps.
 #
-# Only git-tracked entries are linked. Anything a tool drops into the repo
-# (caches, logs, app state) stays untracked and is never exposed under $HOME.
+# Link tracked top-level entries and config directories from this checkout.
 
-REPO="$HOME/dotfiles"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
 
 # Entries under $REPO that must never be linked to $HOME.
 IGNORE=(".git" ".gitignore" ".gitmodules" ".github" ".DS_Store" ".claude")
@@ -77,10 +76,30 @@ link_targets() {
 # puts every app's state inside the repo and breaks apps that reject
 # non-canonical paths (e.g. AWS VPN Client >= 6.2).
 check_legacy_config() {
-  if [[ -L "$HOME/.config" && "$(readlink "$HOME/.config")" == "$REPO/.config" ]]; then
+  if [[ -L "$HOME/.config" && "$(resolve_link "$HOME/.config")" == "$REPO/.config" ]]; then
     print_error "$HOME/.config is a symlink to $REPO/.config (legacy layout)."
     print_error "Migrate: mv ~/.config ~/.config.bak-link && mkdir ~/.config,"
     print_error "move untracked entries of $REPO/.config into ~/.config, then re-run link."
     return 1
   fi
+}
+
+# Create a symlink $dest → $src, idempotent and non-destructive.
+link_one() {
+  local src="$1" dest="$2"
+  if [[ -L "$dest" ]]; then
+    local cur
+    cur=$(readlink "$dest")
+    if [[ "$cur" != "$src" ]]; then
+      print_warning "skip $dest (symlink → $cur, expected $src)"
+    fi
+    return 0
+  fi
+  if [[ -e "$dest" ]]; then
+    print_warning "skip $dest (exists; move it aside to link)"
+    return 0
+  fi
+  mkdir -p "$(dirname "$dest")"
+  ln -s "$src" "$dest"
+  print_success "link $dest → $src"
 }

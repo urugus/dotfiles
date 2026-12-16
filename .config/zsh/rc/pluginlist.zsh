@@ -87,7 +87,9 @@ zinit wait'1' lucid \
 #--------------------------------#
 # move directory
 #--------------------------------#
-eval "$(zoxide init zsh)"
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi
 
 #--------------------------------#
 # gwq completion

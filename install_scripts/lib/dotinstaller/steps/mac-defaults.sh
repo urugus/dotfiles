@@ -2,51 +2,26 @@
 
 set -ue
 
-SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
-LIB_DIR="$(cd "$SELF_DIR/.." && pwd)"
+LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LIB_DIR/utilfuncs.sh"
 
-# mac_defaults.json lives alongside utilfuncs.sh (one level up from steps/).
-SETTINGS_FILE="$LIB_DIR/mac_defaults.json"
+is_macos || exit 0
 
-apply_defaults() {
-  local domain="$1" key="$2" value="$3"
-  if [[ "$domain" == "global" ]]; then
-    domain="-g"
-  fi
+# Input sources are enabled by the user. Never replace their input history.
+settings=$(jq -er '
+  (.global | to_entries[] | ["-g", .key, .value]),
+  (.com.apple.dock | to_entries[] | ["com.apple.dock", .key, .value]),
+  ["-g", "com.apple.trackpad.scaling", .com.apple.trackpad.scaling]
+  | @tsv
+' "$LIB_DIR/mac_defaults.json")
+
+while IFS=$'\t' read -r domain key value; do
   case "$value" in
-    true|false)
-      defaults write "$domain" "$key" -bool "$value"
-      ;;
-    ''|*[!0-9]*)
-      defaults write "$domain" "$key" -string "$value"
-      ;;
-    *)
-      defaults write "$domain" "$key" -int "$value"
-      ;;
+    true|false) type=-bool ;;
+    ''|*[!0-9]*) type=-string ;;
+    *) type=-int ;;
   esac
-}
+  defaults write "$domain" "$key" "$type" "$value"
+done <<< "$settings"
 
-run() {
-  if ! is_macos; then
-    print_warning "mac-defaults step skipped (non-macOS host)"
-    return 0
-  fi
-
-  if [ ! -f "$SETTINGS_FILE" ]; then
-    print_error "settings file not found: $SETTINGS_FILE"
-    return 1
-  fi
-
-  parse_settings_file "$SETTINGS_FILE" | while read -r domain key value; do
-    echo "Applying: $domain -> $key = $value"
-    apply_defaults "$domain" "$key" "$value"
-  done
-
-  print_info "Restarting Dock & Finder..."
-  killall Dock || true
-  killall Finder || true
-  print_success "mac defaults applied"
-}
-
-run "$@"
+killall Dock || true

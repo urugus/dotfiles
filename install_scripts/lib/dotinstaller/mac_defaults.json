@@ -3,7 +3,7 @@
     "KeyRepeat": 2,
     "InitialKeyRepeat": 15
   },
-  "com":{
+  "com": {
     "apple": {
       "dock": {
         "autohide": true,
@@ -13,25 +13,25 @@
       },
       "trackpad": {
         "scaling": 3
-      }
+      },
       "HIToolbox": {
         "AppleInputSourceHistory": [{
           "Bundle ID" : "jp.sourceforge.inputmethod.aquaskk",
           "Input Mode" : "com.apple.inputmethod.Roman",
-          "InputSourceKind" : "Input Mode",
+          "InputSourceKind" : "Input Mode"
         },
         {
           "Bundle ID" : "jp.sourceforge.inputmethod.aquaskk",
           "Input Mode" : "com.apple.inputmethod.Japanese.Hiragana",
-          "InputSourceKind": "Input Mode",
+          "InputSourceKind": "Input Mode"
         },
         {
           "Bundle ID": "jp.sourceforge.inputmethod.aquaskk",
           "Input Mode": "com.apple.inputmethod.Japanese",
-          "InputSourceKind": "Input Mode",
+          "InputSourceKind": "Input Mode"
         }]
-      },
-    },
-  },
+      }
+    }
+  }
 }
 

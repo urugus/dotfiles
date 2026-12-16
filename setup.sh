@@ -9,7 +9,7 @@ source "$SELF_DIR/install_scripts/lib/dotinstaller/utilfuncs.sh"
 helpmsg() {
   print_default "Usage: $(basename "${BASH_SOURCE[0]:-$0}") [--install|-i] [--update|-u] [--help|-h]"
   print_default "  --install: bootstrap the host (link + install packages for current OS)"
-  print_default "  --update:  refresh OS-level packages"
+  print_default "  --update:  update nix/flake.lock and refresh managed packages"
   print_default "  default:   prints this help"
 }
 

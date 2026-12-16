@@ -60,16 +60,18 @@ source "$ZRCDIR/function.zsh"
 
 
 # Added by Antigravity
-export PATH="/Users/urugus/.antigravity/antigravity/bin:$PATH"
+[[ -d "$HOME/.antigravity/antigravity/bin" ]] && path=("$HOME/.antigravity/antigravity/bin" $path)
 
 # direnv
-eval "$(direnv hook zsh)"
+if (( $+commands[direnv] )); then
+  eval "$(direnv hook zsh)"
+fi
 
 #--------------------------------------------------------------#
 ##          Docker Cleanup                                    ##
 #--------------------------------------------------------------#
 DOCKER_PRUNE_MARKER="$HOME/.docker_last_prune"
-if [[ ! -f "$DOCKER_PRUNE_MARKER" ]] || [[ $(find "$DOCKER_PRUNE_MARKER" -mtime +7 2>/dev/null) ]]; then
+if (( $+commands[docker] )) && [[ ! -f "$DOCKER_PRUNE_MARKER" || -n $(find "$DOCKER_PRUNE_MARKER" -mtime +7 2>/dev/null) ]]; then
   {
     if docker info &>/dev/null; then
       docker system prune -f --filter "until=168h" >/dev/null 2>&1
@@ -79,7 +81,7 @@ if [[ ! -f "$DOCKER_PRUNE_MARKER" ]] || [[ $(find "$DOCKER_PRUNE_MARKER" -mtime 
 fi
 
 # pnpm
-export PNPM_HOME="/Users/urugus/.local/share/pnpm"
+export PNPM_HOME="$HOME/.local/share/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
@@ -103,4 +105,4 @@ if [ -n "${ANDROID_HOME:-}" ]; then
 fi
 
 # Unity CLI
-. "/Users/urugus/.unity/env"
+source-safe "$HOME/.unity/env"
