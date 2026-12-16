@@ -5,19 +5,21 @@ return {
   {
     "gbprod/yanky.nvim",
     event = "VeryLazy",
-    config = conf("rc/pluginconfig/yanky"),
+    config = conf("rc.pluginconfig.yanky"),
   },
 
   -- Search / filer
   {
     "haya14busa/vim-asterisk",
     event = "VeryLazy",
-    config = conf("rc/pluginconfig/vim-asterisk"),
+    config = function()
+      vim.g["asterisk#keeppos"] = 1
+    end,
   },
   {
     "kevinhwang91/nvim-hlslens",
     event = "VeryLazy",
-    config = conf("rc/pluginconfig/nvim-hlslens"),
+    opts = { calm_down = true, nearest_only = true },
   },
 
   -- Treesitter & text objects
@@ -26,13 +28,16 @@ return {
     branch = "main",
     lazy = false,
     build = ":TSUpdate",
-    config = conf("rc/pluginconfig/nvim-treesitter"),
+    config = conf("rc.pluginconfig.nvim-treesitter"),
   },
   {
     "nvim-treesitter/nvim-treesitter-textobjects",
     branch = "main",
     event = "VeryLazy",
-    config = conf("rc/pluginconfig/nvim-treesitter-textobjects"),
+    opts = {
+      select = { lookahead = true },
+      move = { set_jumps = true },
+    },
   },
   {
     "HiPhish/rainbow-delimiters.nvim",
@@ -52,7 +57,7 @@ return {
   {
     "nvim-treesitter/nvim-treesitter-context",
     cmd = { "TSContextEnable" },
-    config = conf("rc/pluginconfig/treesitter-context"),
+    opts = { enable = true, mode = "cursor" },
   },
 
   -- Text objects / surround
@@ -60,7 +65,7 @@ return {
     "andymass/vim-matchup",
     -- 最初のファイルでも after/ftplugin と FileType を有効にする。
     event = { "BufReadPre", "BufNewFile", "VeryLazy" },
-    config = conf("rc/pluginconfig/vim-matchup"),
+    config = conf("rc.pluginconfig.vim-matchup"),
   },
   {
     "windwp/nvim-autopairs",

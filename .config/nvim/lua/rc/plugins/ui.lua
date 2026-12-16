@@ -1,5 +1,4 @@
-local shared = require("rc.plugins.shared")
-local conf = shared.conf
+local conf = require("rc.plugins.shared").conf
 
 return {
   -- Color scheme, fonts, animation
@@ -7,7 +6,7 @@ return {
     "Mofiqul/vscode.nvim",
     lazy = false,
     priority = 1000,
-    config = conf("rc/pluginconfig/vscode"),
+    config = conf("rc.pluginconfig.vscode"),
   },
   {
     "nvim-tree/nvim-web-devicons",
@@ -20,14 +19,14 @@ return {
     "folke/snacks.nvim",
     lazy = false,
     priority = 1000,
-    config = conf("rc/pluginconfig/snacks"),
+    config = conf("rc.pluginconfig.snacks"),
   },
 
   -- Layout / visual aids
   {
     "lukas-reineke/indent-blankline.nvim",
     event = "VeryLazy",
-    config = conf("rc/pluginconfig/indent-blankline"),
+    config = conf("rc.pluginconfig.indent-blankline"),
   },
   {
     "RRethy/vim-illuminate",
@@ -65,7 +64,7 @@ return {
   {
     "mvllow/modes.nvim",
     event = "VeryLazy",
-    config = conf("rc/pluginconfig/modes"),
+    config = conf("rc.pluginconfig.modes"),
   },
   { "slim-template/vim-slim", ft = "slim" },
 
@@ -82,7 +81,7 @@ return {
       "kevinhwang91/promise-async",
     },
     event = { "BufReadPost", "BufNewFile" },
-    config = conf("rc/pluginconfig/nvim-ufo"),
+    config = conf("rc.pluginconfig.nvim-ufo"),
   },
 
   -- Window / buffers
@@ -90,17 +89,17 @@ return {
     "akinsho/bufferline.nvim",
     event = "VeryLazy",
     dependencies = { "nvim-tree/nvim-web-devicons" },
-    config = conf("rc/pluginconfig/bufferline"),
+    config = conf("rc.pluginconfig.bufferline"),
   },
   {
     "nvim-lualine/lualine.nvim",
     event = "VeryLazy",
     dependencies = { "nvim-tree/nvim-web-devicons" },
-    config = conf("rc/pluginconfig/lualine"),
+    config = conf("rc.pluginconfig.lualine"),
   },
   {
     "shortcuts/no-neck-pain.nvim",
     cmd = "NoNeckPain",
-    config = conf("rc/pluginconfig/no-neck-pain"),
+    config = conf("rc.pluginconfig.no-neck-pain"),
   },
 }

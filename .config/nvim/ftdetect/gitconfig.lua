@@ -1,7 +1,4 @@
-vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
-  pattern = "gitconfig*,.gitconfig*",
-  callback = function()
-    vim.bo.filetype = "gitconfig"
-  end,
-  once = false,
+-- .gitconfig-work や gitconfig.local など、用途別に分けた設定も対象にする。
+vim.filetype.add({
+  pattern = { ["%.?gitconfig.*"] = "gitconfig" },
 })
