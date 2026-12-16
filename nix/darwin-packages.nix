@@ -17,7 +17,6 @@ with pkgs; [
   cmatrix
   cocoapods
   colima
-  delta
   docker-compose
   dotenvx
   duti

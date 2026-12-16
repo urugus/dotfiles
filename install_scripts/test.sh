@@ -25,6 +25,12 @@ test -L "$HOME/.config/git/ignore"
 test "$(git config --global --get-all include.path)" = "$HOME/local.gitconfig
 $HOME/.config/git/gitconfig_shared"
 
+# Git reads the private identity only from outside the checkout.
+git config --file "$HOME/.gitconfig.user" user.email test@example.invalid
+test "$(git config --global --includes --get user.email)" = test@example.invalid
+test "$(git config --global --includes --get core.pager)" = delta
+test "$(git config --global --includes --get filter.lfs.required)" = true
+
 # Existing files must survive a new checkout.
 export HOME="$tmp/other"
 export XDG_CONFIG_HOME="$HOME/.config" XDG_STATE_HOME="$HOME/.local/state"
