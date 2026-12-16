@@ -1,17 +1,28 @@
-
 # tap repositories and their packages
 
 tap homebrew/core
-tap daipeihust/tap
 
+brew abseil
 brew act
+brew actionlint
+brew ada-url
 brew aom
-brew aribb24
 brew autoconf
 brew autojump
 brew automake
-brew awscli
+brew aws-c-auth
+brew aws-c-cal
+brew aws-c-common
+brew aws-c-compression
+brew aws-c-event-stream
+brew aws-c-http
+brew aws-c-io
+brew aws-c-mqtt
+brew aws-c-s3
+brew aws-c-sdkutils
+brew aws-checksums
 brew aws-vault
+brew awscli
 brew bash
 brew bash-completion
 brew bat
@@ -20,20 +31,19 @@ brew brotli
 brew bzt
 brew c-ares
 brew ca-certificates
+brew cabal-install
 brew cairo
 brew certifi
 brew cffi
 brew cheat
 brew circleci
-brew cjson
 brew cmake
+brew cmatrix
 brew cocoapods
 brew colima
-brew cryptography
 brew cython
 brew dav1d
-brew deno
-brew docker
+brew direnv
 brew docker-completion
 brew docker-compose
 brew double-conversion
@@ -49,12 +59,12 @@ brew ffmpeg
 brew fish
 brew fizz
 brew flac
+brew fluid-synth
 brew fmt
 brew folly
 brew fontconfig
 brew fontforge
 brew freetype
-brew frei0r
 brew fribidi
 brew fzf
 brew gcc
@@ -64,25 +74,39 @@ brew gdk-pixbuf
 brew gettext
 brew gflags
 brew gh
+brew ghc
 brew giflib
 brew git-delta
 brew glib
 brew glog
 brew gmp
+brew gnupg
 brew gnutls
 brew go
 brew gobject-introspection
+brew gpgme
+brew gpgmepp
+brew gradle
+brew gradle-completion
 brew graphite2
 brew graphviz
 brew gts
 brew harfbuzz
+brew haskell-stack
+brew hdrhistogram_c
 brew herdr
 brew highway
+brew hlint
 brew icu4c@75
+brew icu4c@78
+brew icu4c@79
+brew imagemagick
 brew imath
-brew im-select
 brew isl
 brew jasper
+brew jemalloc
+brew jira-cli
+brew jj
 brew jpeg-turbo
 brew jpeg-xl
 brew jq
@@ -91,45 +115,46 @@ brew keyring
 brew krb5
 brew lame
 brew lazygit
-brew leptonica
-brew libarchive
-brew libass
+brew libassuan
 brew libavif
-brew libb2
-brew libbluray
+brew libdatrie
+brew libde265
 brew libdeflate
 brew libevent
+brew libffi
+brew libgcrypt
 brew libgit2
 brew libgit2@1.7
+brew libgpg-error
+brew libheif
 brew libidn2
-brew libmicrohttpd
+brew libksba
+brew libmagic
 brew libmpc
 brew libnghttp2
+brew libnghttp3
 brew libogg
+brew libomp
 brew libpng
 brew libpq
-brew librist
+brew libpsl
 brew librsvg
-brew libsamplerate
 brew libsndfile
 brew libsodium
-brew libsoxr
 brew libspiro
-brew libssh
 brew libssh2
 brew libtasn1
 brew libtermkey
+brew libthai
 brew libtiff
 brew libtool
-brew libunibreak
 brew libuninameslist
 brew libunistring
+brew libusb
 brew libuv
-brew libvidstab
 brew libvmaf
 brew libvorbis
 brew libvpx
-brew libvterm
 brew libwebsockets
 brew libx11
 brew libxau
@@ -140,51 +165,67 @@ brew libxrender
 brew libyaml
 brew lima
 brew little-cms2
+brew llhttp
 brew llvm
 brew lpeg
 brew lua
 brew luajit
+brew luarocks
 brew luv
 brew lz4
 brew lzo
 brew m4
+brew marp-cli
 brew mas
-brew mbedtls
+brew memcached
+brew merve
+brew mise
+brew mosh
 brew mpdecimal
 brew mpfr
 brew mpg123
-brew msgpack
 brew mvfst
+brew nbytes
 brew ncurses
 brew neovide
 brew neovim
 brew neovim-remote
 brew netpbm
 brew nettle
-brew ngrok
 brew node
 brew node-build
+brew node@22
 brew nodenv
+brew npth
+brew nspr
+brew nss
 brew numpy
-brew marp-cli
 brew oniguruma
 brew openblas
-brew opencore-amr
 brew openexr
 brew openjdk
 brew openjpeg
+brew openjph
 brew openssl@3
 brew openssl@3.0
+brew openssl@4
 brew opus
-brew orbstack
-brew oven-sh/bun/bun
+brew ormolu
 brew p11-kit
 brew pango
 brew pcre2
 brew peco
+brew pinentry
+brew pipx
 brew pixman
+brew pkgconf
+brew pnpm
+brew podman
 brew poetry
+brew poppler
+brew portaudio
 brew postgresql@14
+brew protobuf
 brew py3cairo
 brew pycparser
 brew pyenv
@@ -192,35 +233,44 @@ brew pygobject3
 brew python-build
 brew python-packaging
 brew python-setuptools
-brew python@3.12
-brew rav1e
+brew python@3.13
+brew python@3.14
+brew python@3.15
+brew qpdf
 brew rbenv
 brew readline
 brew ripgrep
-brew rubberband
 brew ruby
 brew ruby-build
 brew rust
 brew rustup
-brew selene
-brew sdl2
+brew s2n
+brew scrcpy
+brew sdl2-compat
+brew sdl3
+brew sevenzip
+brew shellcheck
+brew simdjson
+brew simdutf
 brew six
 brew snappy
 brew solargraph
-brew speex
+brew speedtest-cli
 brew sqlite
-brew srt
+brew starship
+brew stylua
 brew svt-av1
+brew tectonic
 brew tenv
-brew terraform
-brew tesseract
-brew theora
 brew tig
+brew tmux
 brew tree
 brew tree-sitter
 brew ttyd
-brew unbound
 brew unibilium
+brew utf8proc
+brew uv
+brew uvwasi
 brew vhs
 brew virtualenv
 brew wangle
@@ -231,7 +281,6 @@ brew woff2
 brew x264
 brew x265
 brew xorgproto
-brew xvid
 brew xxhash
 brew xz
 brew yarn
@@ -239,63 +288,113 @@ brew yazi
 brew yuicompressor
 brew z
 brew z3
-brew zeromq
-brew zimg
 brew zola
 brew zoxide
 brew zplug
 brew zstd
 
-tap homebrew/cask
+# Homebrew casks
+cask 1password-cli
+cask android-commandlinetools
 cask aquaskk
+cask bettershot
 cask chatgpt
+cask cmux
 cask discord
-cask docker
+cask docker-desktop
+cask duet
 cask font-plemol-jp
 cask font-plemol-jp-nf
+cask gcloud-cli
 cask ghostty
+cask google-chrome
+cask grok-build-app
+cask jordanbaird-ice
 cask keycastr
 cask lapce
+cask linearmouse
+cask music-decoy
 cask neat
-cask neovide
+cask neovide-app
+cask ngrok
 cask notion
 cask obsidian
+cask orbstack
 cask qmk-toolbox
 cask raycast
-cask steipete/tap/repobar
+cask rio
+cask tailscale-app
+cask temurin@21
 cask typora
+cask unity-hub
 cask visual-studio-code
+cask visual-studio-code@insiders
 cask vivaldi
 cask warp
 cask wezterm
 cask zoom
 
-tap homebrew/services
+tap arto-app/tap
+cask arto
+
+tap d-kuro/tap
+brew d-kuro/tap/gwq
+
+tap daipeihust/tap
+brew daipeihust/tap/im-select
+
+tap dotenvx/brew
+brew dotenvx/brew/dotenvx
+
+tap felixkratz/formulae
+brew felixkratz/formulae/borders
 
 tap grishka/grishka
 cask neardrop
 
-tap rcmdnk/file
-brew brew-file
+tap homebrew/services
 
-# Other Homebrew packages
-brew icu4c
-brew pkg-config
-brew python
+tap lucassabreu/tap
+cask clockify-cli
+
+tap manaflow-ai/cmux
+
+tap nikitabobko/tap
+cask aerospace
+
+tap openclaw/tap
+brew openclaw/tap/gogcli
+
+tap oven-sh/bun
+brew oven-sh/bun/bun
+
+tap rcmdnk/file
+brew rcmdnk/file/brew-file
+
+tap steipete/tap
+cask repobar
+
+tap supabase/tap
+brew supabase/tap/supabase
+
+tap suzuki-shunsuke/pinact
+cask pinact
+
+tap urugus/tap
+cask nextroom
+cask pullbell
 
 # App Store applications
-appstore 302584613 Amazon Kindle (7.21)
-appstore 682658836 GarageBand (10.4.11)
-appstore 1461845568 Gifox (2.6.5)
-appstore 408981434 iMovie (10.4.1)
-appstore 409183694 Keynote (14.1)
-appstore 539883307 LINE (9.3.0)
-appstore 1219074514 Linearity Curve (5.13.0)
-appstore 634148309 Logic Pro X (11.0.1)
+appstore 937984704 Amphetamine (5.3.2)
+appstore 1461845568 Gifox (2.10.0)
+appstore 302584613 Kindle (7.72)
+appstore 539883307 LINE (26.6.0)
+appstore 634148309 Logic Pro (13.0.1)
 appstore 1017470484 Next Meeting (2.7)
-appstore 409203825 Numbers (14.1)
 appstore 409201541 Pages (14.1)
-appstore 1429033973 RunCat (11.4)
+appstore 403195710 Remote Mouse (3.518)
+appstore 6757801838 RunCatNeo (1.3)
+appstore 1344491255 ScreenTopSecret (1.0.0)
 appstore 425955336 Skitch (2.9)
-appstore 803453959 Slack (4.40.133)
-appstore 497799835 Xcode (16.0)
+appstore 803453959 Slack (4.53.304)
+appstore 497799835 Xcode (27.3)

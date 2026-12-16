@@ -61,7 +61,32 @@ vim.o.backup = true
 vim.o.backupdir = vim.fn.stdpath("data") .. "/backup/"
 vim.fn.mkdir(vim.o.backupdir, "p")
 -- vim.o.backupext = string.gsub(vim.o.backupext, "[vimbackup]", "")
-vim.o.backupskip = ""
+-- 認証情報のバックアップと永続 Undo を除外する（autocmd.lua でも使用）。
+vim.opt.backupskip = {
+  ".env",
+  ".env.*",
+  ".envrc",
+  ".envrc.*",
+  ".zshenv.local",
+  ".netrc",
+  ".npmrc",
+  ".pypirc",
+  ".git-credentials",
+  "*.pem",
+  "*.key",
+  "*.p12",
+  "*.pfx",
+  "id_rsa",
+  "id_ed25519",
+  "id_ecdsa",
+  "*/.ssh/*",
+  "*/.aws/credentials",
+  "*/.kube/config",
+  "*/.docker/config.json",
+  "*/gh/hosts.yml",
+  "application_default_credentials.json",
+  "credentials.json",
+}
 vim.o.directory = vim.fn.stdpath("data") .. "/swap/"
 vim.fn.mkdir(vim.o.directory, "p")
 vim.o.updatecount = 100

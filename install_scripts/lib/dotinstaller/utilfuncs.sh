@@ -92,6 +92,28 @@ current_os() {
   fi
 }
 
+# Linux の既定版は固定の SHA256、バージョン指定時は該当リリースの digest と照合する。
+download_github_release() {
+  local repo="$1" version="$2" dest="$3" pinned_version="$4" expected="sha256:$5"
+  local asset="${dest##*/}" url actual
+  if [[ "$version" != "$pinned_version" ]]; then
+    expected=$(curl -fsSL "https://api.github.com/repos/$repo/releases/tags/$version" |
+      jq -er --arg name "$asset" '.assets[] | select(.name == $name) | .digest') || {
+      print_error "No SHA256 available for $repo $version $asset"
+      return 1
+    }
+  fi
+
+  url="https://github.com/$repo/releases/download/$version/$asset"
+  print_info "downloading $url"
+  curl -fsSL "$url" -o "$dest" || return 1
+  actual=$(sha256sum < "$dest") || return 1
+  if [[ "sha256:${actual%% *}" != "$expected" ]]; then
+    print_error "SHA256 mismatch for $asset"
+    return 1
+  fi
+}
+
 # rootでなければsudoを前置して実行する
 run_privileged() {
   if [[ $EUID -eq 0 ]]; then

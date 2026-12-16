@@ -46,7 +46,6 @@ source $BA_RC_DIR/function.bash
 
 ### History settings ###
 if [[ $- == *i* ]]; then
-  # backup bash history
   HISTSIZE=300000
   HISTFILESIZE=20000
   HISTTIMEFORMAT="%y/%m/%d %H:%M:%S: "
@@ -54,7 +53,6 @@ if [[ $- == *i* ]]; then
   # Make history unique
   HISTCONTROL=ignorespace:ignoredups
   HISTIGNORE=ls:cd:ll:lla:pwd:vi
-  backup_bash_history
 
   # backup skk user dictionary
   backup_skk_dictionary

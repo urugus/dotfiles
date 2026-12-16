@@ -11,15 +11,20 @@ set -ue
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)/utilfuncs.sh"
 
-NVIM_VERSION="${NVIM_VERSION:-v0.12.1}"
+PINNED_VERSION="v0.12.1"
+NVIM_VERSION="${NVIM_VERSION:-$PINNED_VERSION}"
 PREFIX="/opt/nvim"
 BIN_LINK="/usr/local/bin/nvim"
 
 run() {
-  local arch tarball url tmpdir
+  local arch tarball sha256 tmpdir
   case "$(uname -m)" in
-    aarch64|arm64) arch="arm64" ;;
-    x86_64|amd64)  arch="x86_64" ;;
+    aarch64|arm64)
+      arch="arm64"
+      sha256="a3f8aa5590fd2ac930bcc5c9070b9ac1ec33461d262b6428874c5fc640f3f13c" ;;
+    x86_64|amd64)
+      arch="x86_64"
+      sha256="ab757a1fd9ad307d53d2df4045698906a7ca3993d92260dd8fe49108712d57d0" ;;
     *) print_error "unsupported arch: $(uname -m)"; return 1 ;;
   esac
 
@@ -30,13 +35,11 @@ run() {
   fi
 
   tarball="nvim-linux-${arch}.tar.gz"
-  url="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/${tarball}"
   tmpdir="$(mktemp -d)"
   # shellcheck disable=SC2064
   trap "rm -rf '$tmpdir'" EXIT
 
-  print_info "downloading $url"
-  curl -fsSL "$url" -o "$tmpdir/$tarball"
+  download_github_release neovim/neovim "$NVIM_VERSION" "$tmpdir/$tarball" "$PINNED_VERSION" "$sha256"
 
   print_info "installing to $PREFIX"
   run_privileged rm -rf "$PREFIX"

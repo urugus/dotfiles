@@ -21,12 +21,12 @@ git_command(){
     esac
 }
 
-# select & switch git brahch
+# Select and switch Git branches
 fzf_git_switch_branch() {
-  local selected_branch=$(git for-each-ref --sort=-committerdate refs/heads/ --format='%(committerdate:short) %(refname:short)' | awk '{print $1, $2}' | fzf --reverse | awk '{print $2}')
+  local selected_branch
+  selected_branch=$(git for-each-ref --sort=-committerdate refs/heads/ --format='%(committerdate:short) %(refname:short)' | fzf --reverse | awk '{print $2}')
   if [[ -n "$selected_branch" ]]; then
-    local command="git switch $selected_branch"
-    eval "$command"
+    git switch -- "$selected_branch"
   fi
 }
 
@@ -122,16 +122,26 @@ _gwt_list_paths() {
   git worktree list | awk '{print $1}'
 }
 
+# chpwd フックが処理済みの場合、未承認でも direnv export は成功する。
+_gwt_load_env() {
+  if ! direnv status --json | jq -e '.state.foundRC == null or .state.foundRC.allowed == 0' >/dev/null; then
+    echo "Cannot load the worktree environment. Check direnv status in $PWD." >&2
+    return 1
+  fi
+  local exports
+  exports=$(direnv export zsh) || return 1
+  eval "$exports"
+}
+
 # worktree選択 + Docker起動
 gwd() {
   local selected=$(_gwt_list_paths | fzf --preview 'git -C {} log --oneline -5')
   if [[ -n "$selected" ]]; then
-    cd "$selected"
+    cd "$selected" || return 1
     if [[ -f "docker-compose.yml" ]] || [[ -f "compose.yml" ]]; then
+      _gwt_load_env || return 1
       # .envrcがあればポート情報を表示
       if [[ -f ".envrc" ]]; then
-        direnv allow 2>/dev/null
-        eval "$(direnv export zsh 2>/dev/null)"
         echo "App Port: ${APP_HOST_PORT:-3000} -> 3000"
         echo "DB Port:  ${DB_HOST_PORT:-5432} -> 5432"
       fi
@@ -241,7 +251,6 @@ _gwslot_setup() {
       git -C "$main_repo" worktree add --detach "$slot_dir"
     if [[ -f "$main_repo/.envrc" ]]; then
       cp "$main_repo/.envrc" "$slot_dir/"
-      (cd "$slot_dir" && direnv allow 2>/dev/null)
     fi
     echo "slot-$i: created"
   done
@@ -324,11 +333,8 @@ _gwslot_switch() {
   fi
 
   # cdしてDocker起動
-  cd "$slot_dir"
-  if [[ -f ".envrc" ]]; then
-    direnv allow 2>/dev/null
-    eval "$(direnv export zsh 2>/dev/null)"
-  fi
+  cd "$slot_dir" || return 1
+  _gwt_load_env || return 1
 
   echo "Starting Docker containers..."
   docker compose up app -d
@@ -355,11 +361,10 @@ _gwslot_cd() {
     return 1
   fi
 
-  cd "$slot_dir"
+  cd "$slot_dir" || return 1
+  _gwt_load_env || return 1
   echo "Branch: $(git branch --show-current 2>/dev/null)"
   if [[ -f ".envrc" ]]; then
-    direnv allow 2>/dev/null
-    eval "$(direnv export zsh 2>/dev/null)"
     echo "App Port: ${APP_HOST_PORT:-3000}"
   fi
 }
@@ -367,10 +372,10 @@ _gwslot_cd() {
 _gwslot_prune() {
   # アクティブなworktreeのCOMPOSE_PROJECT_NAMEを収集
   local -a active_projects
+  local proj
   while read -r dir; do
     if [[ -f "$dir/.envrc" ]]; then
-      local proj
-      proj=$(cd "$dir" && eval "$(direnv export bash 2>/dev/null)" && echo "$COMPOSE_PROJECT_NAME")
+      proj=$(cd "$dir" && _gwt_load_env && echo "$COMPOSE_PROJECT_NAME") || return 1
       [[ -n "$proj" ]] && active_projects+=("$proj")
     fi
   done < <(git worktree list | awk '{print $1}')

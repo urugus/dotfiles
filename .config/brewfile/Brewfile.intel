@@ -1,0 +1,8 @@
+# Intel Homebrew (/usr/local), separate from the Apple Silicon setup.
+
+tap rbenv/tap
+
+brew lua
+brew luacheck
+brew rbenv/tap/openssl@1.0
+brew terraform
