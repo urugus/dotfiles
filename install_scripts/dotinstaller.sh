@@ -26,7 +26,7 @@ pipeline_for() {
   case "$mode:$os" in
     link:*)          echo link gitconfig ;;
     doctor:*)        echo doctor ;;
-    install:macos)   echo preflight nix homebrew nix-darwin link gitconfig aquaskk doctor ;;
+    install:macos)   echo preflight nix homebrew nix-darwin rustup link gitconfig aquaskk doctor ;;
     install:linux)   echo preflight nix nix-profile link gitconfig doctor ;;
     update:macos)    echo preflight nix-update nix-darwin ;;
     update:linux)    echo preflight nix-update nix-profile ;;

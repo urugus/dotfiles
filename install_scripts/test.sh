@@ -71,6 +71,19 @@ for mode in install update; do
   cmd=$(PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/nix-darwin.sh "$mode")
   [[ "$cmd" == "-H $HOME/rebuild/bin/darwin-rebuild switch --flake path:"*"/nix#$target --impure --no-update-lock-file" ]]
 done
+# Rust setup is only for new installations.
+cat > "$tmp/bin/rustup" <<'MOCK'
+#!/bin/sh
+echo "$*" >> "$RUSTUP_HOME/calls"
+touch "$RUSTUP_HOME/settings.toml"
+MOCK
+chmod +x "$tmp/bin/rustup"
+mkdir "$tmp/rust"
+for _ in 1 2; do
+  RUSTUP_HOME="$tmp/rust" PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/rustup.sh
+done
+test "$(cat "$tmp/rust/calls")" = "default stable"
+
 # Check first-run failures before any installer can be invoked.
 if ../setup.sh --install --help > "$tmp/args"; then
   echo "accepted conflicting options" >&2
