@@ -12,7 +12,10 @@ in {
     if user == "" || user == "root" then throw "Run setup.sh as your regular macOS user"
     else user;
 
-  environment.systemPackages = common.packages ++ import ./darwin-packages.nix { inherit pkgs; };
+  environment.pathsToLink = [ "/share/skk" ];
+  environment.systemPackages = common.packages
+    ++ import ./darwin-packages.nix { inherit pkgs; }
+    ++ (with pkgs.skkDictionaries; [ l jinmei fullname station mazegaki ]);
   fonts.packages = common.fonts;
 
   system.defaults = {

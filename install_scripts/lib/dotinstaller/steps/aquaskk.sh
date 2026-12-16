@@ -29,10 +29,17 @@ run() {
     print_error "repo dir not found: $REPO_DIR"
     return 1
   fi
+  if [[ ! -s /run/current-system/sw/share/skk/SKK-JISYO.L ]]; then
+    print_error "Missing SKK dictionaries in the active nix-darwin system"
+    return 1
+  fi
   mkdir -p "$TARGET_DIR"
   local f
   for f in "${FILES[@]}"; do
     link_one "$REPO_DIR/$f" "$TARGET_DIR/$f"
+  done
+  for f in /run/current-system/sw/share/skk/SKK-JISYO.*; do
+    link_one "$f" "$TARGET_DIR/${f##*/}"
   done
 }
 
