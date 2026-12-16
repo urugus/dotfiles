@@ -52,18 +52,6 @@ zinit wait'1' lucid \
   add-zsh-hook chpwd chpwd_recent_dirs
 
 #--------------------------------#
-# vim mode
-#--------------------------------#
-# zsh-history-substring-search script path
-
-# zinit ice lucid wait
-# zinit light jeffreytse/zsh-vi-mode
-# HIST_SEARCH_SCRIPT="${ZINIT_PLUGINS_DIR}/zsh-users---zsh-history-substring-search/zsh-history-substring-search.zsh"
-# zvm_after_init_commands+=('[ -f ${HIST_SEARCH_SCRIPT} ] && source ${HIST_SEARCH_SCRIPT}')
-# zvm_after_init_commands+=('bindkey "^P" history-substring-search-up')
-# zvm_after_init_commands+=('bindkey "^N" history-substring-search-down')
-
-#--------------------------------#
 # completion
 #--------------------------------#
 zinit wait'0' lucid \
