@@ -35,7 +35,8 @@
 
 ## git
 !/.config/git
-!/.config/git/**
+!/.config/git/gitconfig_shared
+!/.config/git/ignore
 
 ## github
 !/.github

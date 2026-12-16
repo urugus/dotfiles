@@ -59,7 +59,7 @@ tracked_children() {
 # Top-level dot entries map to $HOME/<name>; each child of .config maps to
 # $HOME/.config/<name> so $HOME/.config stays a real directory.
 link_targets() {
-  local name
+  local name file
   while IFS= read -r name; do
     [[ "$name" == .* ]] || continue
     is_ignored "$name" && continue
@@ -68,7 +68,15 @@ link_targets() {
   done < <(tracked_children "")
   while IFS= read -r name; do
     is_ignored "$name" && continue
-    printf '%s\t%s\n' "$REPO/.config/$name" "$HOME/.config/$name"
+    case "$name" in
+      gh|git)
+        # Only tracked files belong here. Keep credentials and local state outside Git.
+        while IFS= read -r file; do
+          printf '%s\t%s\n' "$REPO/$file" "$HOME/$file"
+        done < <(git -C "$REPO" ls-files -- ".config/$name/")
+        ;;
+      *) printf '%s\t%s\n' "$REPO/.config/$name" "$HOME/.config/$name" ;;
+    esac
   done < <(tracked_children ".config")
 }
 
@@ -97,6 +105,10 @@ link_one() {
   fi
   if [[ -e "$dest" ]]; then
     print_warning "skip $dest (exists; move it aside to link)"
+    return 0
+  fi
+  if [[ -L "${dest%/*}" ]]; then
+    print_warning "skip $dest (parent is a symlink)"
     return 0
   fi
   mkdir -p "$(dirname "$dest")"

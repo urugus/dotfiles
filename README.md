@@ -101,6 +101,10 @@ AquaSKK と Neovim の skkeleton はローカルの辞書を使います。個�
 
 `--install` はロックを維持します。Homebrew のバージョンはロック対象外で、通常の再適用では一括アップグレードしません。管理外パッケージや既存のデータベース、Intel 用の `Brewfile.intel` は削除しません。`--update` 後は `git diff -- nix/flake.lock` で変更を確認し、他のマシンに配布する場合はロックもコミットしてください。`nix/` は Nix ストアにコピーされるため、秘密情報は置かないでください。
 
+## 旧レイアウトからの移行
+
+Git と GitHub CLI は追跡対象のファイルだけをリンクします。`~/.config/git` と `~/.config/gh` が旧チェックアウトへのリンクなら、リンク先の `hosts.yml` や個人設定を先に確認します。アプリを終了し、ディレクトリのリンクだけを外して同名の実ディレクトリを作り、個人設定をそこに移してください。認証情報は Git に追加しません。その後 `./install_scripts/dotinstaller.sh link` と `./install_scripts/dotinstaller.sh doctor` を実行します。
+
 ## 途中で止まった場合
 
 - **リンクの競合** — `doctor` が示した既存ファイルの内容を確認し、必要な設定を退避してから `link` と `doctor` を順に実行します。`~/.config` 自体は実ディレクトリにします。

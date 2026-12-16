@@ -12,10 +12,16 @@ export XDG_CONFIG_HOME="$HOME/.config" XDG_STATE_HOME="$HOME/.local/state"
 export GIT_CONFIG_GLOBAL="$HOME/.gitconfig"
 mkdir -p "$HOME" "$tmp/bin"
 
+mkdir -p "$HOME/.config/gh"
+echo local > "$HOME/.config/gh/hosts.yml"
 git config --global --add include.path "$HOME/local.gitconfig"
 ./dotinstaller.sh link
 ./dotinstaller.sh link
 ./dotinstaller.sh doctor
+test ! -L "$HOME/.config/gh"
+test -L "$HOME/.config/gh/config.yml"
+test "$(cat "$HOME/.config/gh/hosts.yml")" = local
+test -L "$HOME/.config/git/ignore"
 test "$(git config --global --get-all include.path)" = "$HOME/local.gitconfig
 $HOME/.config/git/gitconfig_shared"
 
@@ -25,9 +31,12 @@ export XDG_CONFIG_HOME="$HOME/.config" XDG_STATE_HOME="$HOME/.local/state"
 export GIT_CONFIG_GLOBAL="$HOME/.gitconfig"
 mkdir -p "$HOME/.config/git"
 echo '[foreign]' > "$HOME/.config/git/gitconfig_shared"
+mkdir "$tmp/foreign"
+ln -s "$tmp/foreign" "$HOME/.config/gh"
 echo original > "$HOME/.zshenv"
 ./dotinstaller.sh link
 test "$(cat "$HOME/.zshenv")" = original
+test ! -L "$tmp/foreign/config.yml"
 if git config --global --get-all include.path; then
   echo "included a foreign gitconfig" >&2
   exit 1
