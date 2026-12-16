@@ -20,11 +20,9 @@ fi
 
 export ZDOTDIR=$HOME/.config/zsh
 export ZHOMEDIR=$HOME/.config/zsh
-export ZENVDIR=$ZDOTDIR/environment.sh
 export ZRCDIR=$ZHOMEDIR/rc
 export ZDATADIR=$XDG_DATA_HOME/zsh
 export ZCACHEDIR=$XDG_CACHE_HOME/zsh
-export ZINIT_PLUGINS_DIR="${ZDATADIR}/zinit/plugins"
 
 # editor
 export EDITOR="nvim"

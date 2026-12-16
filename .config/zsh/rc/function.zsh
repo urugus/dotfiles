@@ -30,8 +30,6 @@ fzf_git_switch_branch() {
   fi
 }
 
-### Backup ###
-
 ### Rails Development ###
 
 # short hand 'docker-compose exec'
@@ -53,30 +51,6 @@ bundle_exec_command(){
         rb) bundle exec rubocop "${@:2}" ;;
         *)  bundle exec "$@" ;;
     esac
-}
-
-# custom rspec command
-bers(){
-  function run_rspec_for_git_diff(){
-    if [[ "$1" ]]; then
-      if [[ "$1" = "-a" ]]; then
-        run_rspec_for_all_changed_specs
-      else
-        echo "No such option commands"
-      fi
-    else
-      run_selected_changed_spec
-    fi
-  }
-
-  if [[ "$1" ]]; then
-    case "$1" in
-      diff) run_rspec_for_git_diff $2 ;;
-      *) echo "No such option commands" ;;
-    esac
-  else
-    fzf_select_and_run_rspec
-  fi
 }
 
 ### Git Worktree ###
