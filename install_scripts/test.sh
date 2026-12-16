@@ -52,7 +52,24 @@ if ./dotinstaller.sh doctor > "$tmp/conflict.log"; then
   exit 1
 fi
 
-# Exercise both macOS targets without invoking real Nix or sudo.
+# Force an unavailable store without touching the real daemon.
+cat > "$tmp/bin/nix" <<'MOCK'
+#!/bin/sh
+exit 1
+MOCK
+chmod +x "$tmp/bin/nix"
+if PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/doctor.sh doctor > "$tmp/basic"; then
+  echo "doctor missed the conflicting link" >&2
+  exit 1
+fi
+if grep -q 'Nix store' "$tmp/basic"; then exit 1; fi
+if DOTINSTALLER_PROFILE=full PATH="$tmp/bin:$PATH" bash lib/dotinstaller/steps/doctor.sh doctor > "$tmp/full"; then
+  echo "doctor failed to report an unavailable store" >&2
+  exit 1
+fi
+grep -q 'Nix store unavailable' "$tmp/full"
+
+# Exercise macOS targets without invoking real Nix or sudo.
 cat > "$tmp/bin/nix" <<'MOCK'
 #!/usr/bin/env bash
 set -ue

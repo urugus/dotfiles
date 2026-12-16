@@ -45,7 +45,7 @@ jobs:
           mkdir -p "$HOME"
           ./setup.sh --install
           ./setup.sh --install
-          "$XDG_STATE_HOME/nix/profiles/dotfiles/bin/nvim" --version
+          ./install_scripts/dotinstaller.sh doctor full
           test -L "$XDG_DATA_HOME/fonts/dotfiles"
           test "$(git config --global --get-all include.path)" = "$HOME/.config/git/gitconfig_shared"
           git diff --exit-code -- nix/flake.lock

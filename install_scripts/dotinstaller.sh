@@ -13,7 +13,7 @@ helpmsg() {
   print_default "  install: link dotfiles + install packages for the current OS [default]"
   print_default "  update:  update nix/flake.lock and refresh managed packages"
   print_default "  link:    only symlink dotfiles and set git include"
-  print_default "  doctor:  check symlink layout (read-only)"
+  print_default "  doctor:  check links, or use doctor full for Nix, tools and local settings"
   print_default ""
   print_default "Supported OS: macOS (Apple Silicon) and Linux (x86_64, aarch64)."
 }
@@ -55,15 +55,19 @@ main() {
 
   local os
   os="$(current_os)"
-  export DOTINSTALLER_PROFILE="${2-full}"
+  export DOTINSTALLER_PROFILE="${2-}"
+  if [[ "$mode" == install || "$mode" == update ]]; then
+    : "${DOTINSTALLER_PROFILE:=full}"
+  fi
   if (( $# == 2 )); then
     case "$os:$mode:$DOTINSTALLER_PROFILE" in
+      *:doctor:full) ;;
       macos:install:*|macos:update:*)
         case "$DOTINSTALLER_PROFILE" in
           minimal|dev|desktop|full) ;;
           *) print_error "Unknown profile: $DOTINSTALLER_PROFILE"; exit 1 ;;
         esac ;;
-      *) print_error "Profiles require macOS install or update"; exit 1 ;;
+      *) print_error "Use a macOS install/update profile or doctor full"; exit 1 ;;
     esac
   fi
   if [[ "$mode" == install || "$mode" == update ]]; then
