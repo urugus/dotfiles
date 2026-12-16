@@ -34,7 +34,7 @@ jobs:
           SUDO_USER: ci
         run: |
           nix flake check --no-build --no-update-lock-file --all-systems "path:$PWD/nix"
-          for target in mac mac-update; do
+          for target in mac mac-update mac-minimal mac-minimal-update mac-dev mac-dev-update mac-desktop mac-desktop-update; do
             nix eval --impure --no-update-lock-file --raw "path:$PWD/nix#darwinConfigurations.$target.system.drvPath"
           done
       - name: Install twice in a fresh Linux home

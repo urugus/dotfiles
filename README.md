@@ -12,7 +12,7 @@
 xcode-select --install
 ```
 
-インストール完了後に `xcode-select -p` でパスが表示されることを確認します。[Nix 公式の対応環境](https://nixos.org/download/) に合わせて macOS 14 以降を使ってください。現在の構成では Nix の依存関係だけで展開後約 14 GiB に加え、GUI アプリやビルド用の空き容量が必要です。
+インストール完了後に `xcode-select -p` でパスが表示されることを確認します。[Nix 公式の対応環境](https://nixos.org/download/) に合わせて macOS 14 以降を使ってください。全構成では Nix の依存関係だけで展開後約 15 GiB、minimal では約 3 GiB を使う見込みです。GUI アプリやビルド用の空き容量も確保してください。
 
 ### Linux
 
@@ -38,8 +38,21 @@ Mac では [システム設定](nix/darwin.nix) と [Homebrew の導入対象](n
 ./setup.sh --install
 ```
 
+### Mac の構成を選ぶ
+
+| コマンド | 導入するもの |
+| --- | --- |
+| `./setup.sh --install minimal` | 共通 CLI、Git、Zsh、Neovim。Homebrew は不要 |
+| `./setup.sh --install dev` | minimal と開発用 CLI、言語ツール、AI CLI、開発用 Homebrew パッケージ |
+| `./setup.sh --install desktop` | minimal と GUI アプリ、フォント、AquaSKK、Finder・Dock などの設定 |
+| `./setup.sh --install` | 全構成（dev と desktop の両方） |
+
+構成は実行ごとに指定します。更新でも同じ名前を付けます（例 `./setup.sh --update dev`）。省略すると全構成です。小さい構成に切り替えると、対象外の Nix パッケージは新しいシステム世代から外れます。Homebrew のアプリや過去に適用した macOS の設定は自動で元に戻りません。Linux は従来どおり引数なしの共通構成です。
+
+### 全構成で行うこと
+
 - 前提条件を確認し、Nix がなければ公式のマルチユーザー版を導入します。Mac では `/opt/homebrew` に Homebrew も準備します。どちらもインストーラーの SHA-256 を照合してから実行します。
-- [flake.lock](nix/flake.lock) のバージョンで [共通 CLI とフォント](nix/common.nix) を導入します。Mac は [nix-darwin](https://github.com/nix-darwin/nix-darwin) の `darwin-rebuild switch` を sudo で実行し、[追加 CLI](nix/darwin-packages.nix)、Homebrew、キーリピート、Dock、トラックパッドも設定します。Linux はユーザー専用の Nix プロファイルを作ります。
+- [flake.lock](nix/flake.lock) のバージョンで [共通 CLI とフォント](nix/common.nix) を導入します。Mac は [nix-darwin](https://github.com/nix-darwin/nix-darwin) の `darwin-rebuild switch` を sudo で実行し、[追加 CLI](nix/darwin-packages.nix)、Homebrew、Finder のリスト表示とステータスバー、キーリピート、Dock、トラックパッドも設定します。Linux はユーザー専用の Nix プロファイルを作ります。
 - `~/.zshenv` と `~/.config/` の各設定をリンクし、Git の共有設定を読み込むようにします。既存ファイルは上書きしません。最後に `doctor` がリンクを検査します。
 
 個人設定を移行する場合は、起動前に「個人設定を 1Password から復元する」を参照してください。

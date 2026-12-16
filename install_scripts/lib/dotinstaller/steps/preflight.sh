@@ -19,7 +19,7 @@ require_command() {
 if is_macos; then
   xcode-select -p >/dev/null 2>&1 || fail "Run xcode-select --install and wait for it to finish."
   require_command sudo
-  if [[ "$1" == update && ! -x /opt/homebrew/bin/brew ]]; then
+  if [[ "$1" == update && "${DOTINSTALLER_PROFILE:-full}" != minimal && ! -x /opt/homebrew/bin/brew ]]; then
     fail "Homebrew is missing. Run ./setup.sh --install first."
   fi
 fi

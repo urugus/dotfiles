@@ -9,7 +9,7 @@ source "$LIB_DIR/utilfuncs.sh"
 source "$LIB_DIR/pipeline.sh"
 
 helpmsg() {
-  print_default "Usage: $(basename "${BASH_SOURCE[0]:-$0}") [install|update|link|doctor] [--help|-h]"
+  print_default "Usage: $(basename "${BASH_SOURCE[0]:-$0}") [install|update|link|doctor] [minimal|dev|desktop|full]"
   print_default "  install: link dotfiles + install packages for the current OS [default]"
   print_default "  update:  update nix/flake.lock and refresh managed packages"
   print_default "  link:    only symlink dotfiles and set git include"
@@ -26,7 +26,14 @@ pipeline_for() {
   case "$mode:$os" in
     link:*)          echo link gitconfig ;;
     doctor:*)        echo doctor ;;
-    install:macos)   echo preflight nix homebrew nix-darwin rustup link gitconfig aquaskk doctor ;;
+    install:macos)
+      case "$DOTINSTALLER_PROFILE" in
+        minimal) echo preflight nix nix-darwin link gitconfig doctor ;;
+        dev)     echo preflight nix homebrew nix-darwin rustup link gitconfig doctor ;;
+        desktop) echo preflight nix homebrew nix-darwin link gitconfig aquaskk doctor ;;
+        full)    echo preflight nix homebrew nix-darwin rustup link gitconfig aquaskk doctor ;;
+      esac
+      ;;
     install:linux)   echo preflight nix nix-profile link gitconfig doctor ;;
     update:macos)    echo preflight nix-update nix-darwin ;;
     update:linux)    echo preflight nix-update nix-profile ;;
@@ -39,7 +46,7 @@ pipeline_for() {
 
 main() {
   local mode="${1-install}"
-  if (( $# > 1 )); then helpmsg; exit 1; fi
+  if (( $# > 2 )); then helpmsg; exit 1; fi
   case "$mode" in
     -h|--help) helpmsg; exit 0 ;;
     install|update|link|doctor) ;;
@@ -48,6 +55,17 @@ main() {
 
   local os
   os="$(current_os)"
+  export DOTINSTALLER_PROFILE="${2-full}"
+  if (( $# == 2 )); then
+    case "$os:$mode:$DOTINSTALLER_PROFILE" in
+      macos:install:*|macos:update:*)
+        case "$DOTINSTALLER_PROFILE" in
+          minimal|dev|desktop|full) ;;
+          *) print_error "Unknown profile: $DOTINSTALLER_PROFILE"; exit 1 ;;
+        esac ;;
+      *) print_error "Profiles require macOS install or update"; exit 1 ;;
+    esac
+  fi
   if [[ "$mode" == install || "$mode" == update ]]; then
     case "$os:$(uname -m)" in
       macos:arm64|linux:aarch64|linux:x86_64) ;;

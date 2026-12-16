@@ -21,7 +21,6 @@ with pkgs; [
   colima
   docker-compose
   dotenvx
-  duti
   emscripten
   eslint
   exercism
@@ -38,15 +37,12 @@ with pkgs; [
   herdr
   hlint
   imagemagick
-  jankyborders
   jira-cli-go
   jujutsu
   libjxl
   marp-cli
-  mas
   memcached
   mosh
-  neovim-remote
   nodenv
   ormolu
   peco

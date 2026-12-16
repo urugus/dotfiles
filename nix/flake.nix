@@ -11,7 +11,8 @@
 
   outputs = { nixpkgs, nix-darwin, ... }:
     let
-      mac = upgrade: nix-darwin.lib.darwinSystem {
+      mac = { dev, desktop }: upgrade: nix-darwin.lib.darwinSystem {
+        specialArgs = { inherit dev desktop; };
         modules = [
           ./darwin.nix
           { homebrew.onActivation = { inherit upgrade; autoUpdate = upgrade; }; }
@@ -35,8 +36,15 @@
           };
         };
     in {
-      darwinConfigurations.mac = mac false;
-      darwinConfigurations.mac-update = mac true;
+      darwinConfigurations = nixpkgs.lib.concatMapAttrs (name: features: {
+        "${name}" = mac features false;
+        "${name}-update" = mac features true;
+      }) {
+        mac = { dev = true; desktop = true; };
+        mac-minimal = { dev = false; desktop = false; };
+        mac-dev = { dev = true; desktop = false; };
+        mac-desktop = { dev = false; desktop = true; };
+      };
       packages = nixpkgs.lib.genAttrs [ "aarch64-linux" "x86_64-linux" ] linux // {
         aarch64-darwin.darwin-rebuild = nix-darwin.packages.aarch64-darwin.darwin-rebuild;
       };

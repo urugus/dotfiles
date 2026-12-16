@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ lib, pkgs, dev, desktop, ... }:
 let
   common = import ./common.nix { inherit pkgs; };
   user = builtins.getEnv "SUDO_USER";
@@ -12,13 +12,18 @@ in {
     if user == "" || user == "root" then throw "Run setup.sh as your regular macOS user"
     else user;
 
-  environment.pathsToLink = [ "/share/skk" ];
+  environment.pathsToLink = lib.optionals desktop [ "/share/skk" ];
   environment.systemPackages = common.packages
-    ++ import ./darwin-packages.nix { inherit pkgs; }
-    ++ (with pkgs.skkDictionaries; [ l jinmei fullname station mazegaki ]);
-  fonts.packages = common.fonts;
+    ++ lib.optionals dev (import ./darwin-packages.nix { inherit pkgs; })
+    ++ lib.optionals desktop (with pkgs; [ duti jankyborders mas neovim-remote ])
+    ++ lib.optionals desktop (with pkgs.skkDictionaries; [ l jinmei fullname station mazegaki ]);
+  fonts.packages = lib.optionals desktop common.fonts;
 
-  system.defaults = {
+  system.defaults = lib.mkIf desktop {
+    finder = {
+      ShowStatusBar = true;
+      FXPreferredViewStyle = "Nlsv";
+    };
     NSGlobalDomain = {
       KeyRepeat = 2;
       InitialKeyRepeat = 15;
