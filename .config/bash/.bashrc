@@ -12,7 +12,7 @@ export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"
 if [ -f "$HOME/google-cloud-sdk/path.bash.inc" ]; then . "$HOME/google-cloud-sdk/path.bash.inc"; fi
 # The next line enables shell command completion for gcloud.
 if [ -f "$HOME/google-cloud-sdk/completion.bash.inc" ]; then . "$HOME/google-cloud-sdk/completion.bash.inc"; fi
-export PATH="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles/bin:$PATH"
+export PATH="/run/current-system/sw/bin:${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles/bin:$PATH"
 command -v rbenv >/dev/null && eval "$(rbenv init -)"
 command -v nodenv >/dev/null && eval "$(nodenv init -)"
 

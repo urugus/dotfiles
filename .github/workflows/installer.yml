@@ -30,4 +30,10 @@ jobs:
         with:
           enable_kvm: false
       - name: Evaluate all supported systems
-        run: nix flake check --no-build --no-update-lock-file --all-systems "path:$PWD/nix"
+        env:
+          SUDO_USER: ci
+        run: |
+          nix flake check --no-build --no-update-lock-file --all-systems "path:$PWD/nix"
+          for target in mac mac-update; do
+            nix eval --impure --no-update-lock-file --raw "path:$PWD/nix#darwinConfigurations.$target.system.drvPath"
+          done
