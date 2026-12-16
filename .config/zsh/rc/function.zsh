@@ -169,26 +169,26 @@ gwps() {
   done
 }
 
-# マージ済みworktreeを削除
+# マージ済みの追加 worktree だけを削除する。Docker のデータには触れない。
 gwclean() {
-  local base_branch="${1:-develop}"
-  _gwt_list_paths | while read -r dir; do
-    local branch=$(git -C "$dir" branch --show-current 2>/dev/null)
-    # メインworktreeはスキップ
-    if [[ "$branch" == "$base_branch" ]] || [[ "$branch" == "master" ]] || [[ "$branch" == "main" ]]; then
+  local base="${1:-develop}" base_commit current dir branch entry
+  base_commit=$(git rev-parse --verify --end-of-options "$base^{commit}") || return 1
+  current=$(git rev-parse --show-toplevel) || return 1
+  local first=1
+  while IFS= read -r -d '' entry; do
+    [[ "$entry" == 'worktree '* ]] || continue
+    dir=${entry#worktree }
+    if (( first )); then
+      first=0
       continue
     fi
-    # マージ済みかチェック
-    if git branch --merged "$base_branch" 2>/dev/null | grep -q "$branch"; then
-      echo "Removing worktree for $branch ($dir)..."
-      # Docker停止
-      if [[ -f "$dir/docker-compose.yml" ]] || [[ -f "$dir/compose.yml" ]]; then
-        docker compose -f "$dir/docker-compose.yml" down -v 2>/dev/null || \
-        docker compose -f "$dir/compose.yml" down -v 2>/dev/null
-      fi
-      git worktree remove "$dir" 2>/dev/null
-    fi
-  done
+    [[ "$dir" == "$current" ]] && continue
+    branch=$(git -C "$dir" symbolic-ref -q --short HEAD) || continue
+    [[ -z "$branch" || "$branch" == "$base" || "$branch" == main || "$branch" == master ]] && continue
+    git merge-base --is-ancestor "refs/heads/$branch" "$base_commit" || continue
+    git worktree remove "$dir" || return 1
+    echo "Removed worktree for $branch ($dir)"
+  done < <(git worktree list --porcelain -z)
 }
 
 ### Git Worktree Slot ###
