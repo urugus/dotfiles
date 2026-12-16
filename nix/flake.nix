@@ -11,17 +11,20 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
           common = import ./common.nix { inherit pkgs; };
+          platformPackages =
+            if pkgs.stdenv.hostPlatform.isDarwin then
+              import ./darwin-packages.nix { inherit pkgs; }
+            else with pkgs; [
+              fontconfig
+              fontconfig.out
+              gcc
+              gnumake
+              (python3.withPackages (ps: [ ps.pip ]))
+            ];
         in {
           default = pkgs.buildEnv {
             name = "dotfiles";
-            paths = common.packages ++ common.fonts ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux
-              (with pkgs; [
-                fontconfig
-                fontconfig.out
-                gcc
-                gnumake
-                (python3.withPackages (ps: [ ps.pip ]))
-              ]);
+            paths = common.packages ++ common.fonts ++ platformPackages;
             pathsToLink = [ "/bin" "/etc/fonts" "/share/fonts" "/share/man" "/share/zsh" ];
           };
         });
