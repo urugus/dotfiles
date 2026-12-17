@@ -43,6 +43,7 @@ vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile", "BufFilePost", "BufWri
   pattern = vim.opt.backupskip:get(),
   callback = function(args)
     vim.bo[args.buf].undofile = false
+    vim.b[args.buf].sensitive = true
   end,
 })
 
@@ -77,6 +78,10 @@ vim.api.nvim_create_autocmd({ "WinEnter", "FocusGained" }, {
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = group,
   callback = function()
+    -- レジスタはバッファ間で共有される。以降、このセッションでは保存しない。
+    if vim.b.sensitive then
+      vim.o.shada = vim.o.shada:gsub("<%d+", "<0")
+    end
     vim.hl.on_yank({
       higroup = (vim.fn.hlexists("HighlightedyankRegion") > 0 and "HighlightedyankRegion" or "Visual"),
       timeout = 200,
