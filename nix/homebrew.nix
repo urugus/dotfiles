@@ -51,8 +51,6 @@
       "tailscale-app"
       "typora"
       "unity-hub"
-      "urugus/tap/nextroom"
-      "urugus/tap/pullbell"
       "vivaldi"
       "wezterm"
       "zoom"
