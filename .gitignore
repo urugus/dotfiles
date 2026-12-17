@@ -43,6 +43,7 @@
 /.github/workflows/**
 !/.github/workflows/
 !/.github/workflows/neovim-health.yml
+!/.github/workflows/neovim-updates.yml
 !/.github/workflows/lua-lint.yml
 !/.github/workflows/installer.yml
 

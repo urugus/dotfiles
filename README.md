@@ -184,11 +184,23 @@ Git と GitHub CLI は追跡対象のファイルだけをリンクします。`
 
 # Components
 
-## Editor
+## Neovim
 
-- [neovim](https://neovim.io)
-  - [config](https://github.com/urugus/dotfiles/tree/master/.config/nvim) 
-  - [plugins](https://github.com/urugus/dotfiles/blob/master/.config/nvim/lua/rc/pluginlist.lua)
+[設定](.config/nvim) / [プラグイン一覧](.config/nvim/lua/rc/plugins) / [固定バージョン](.config/nvim/lazy-lock.json)
+
+- `./setup.sh --install` で Neovim 専用の PATH に Astro、Lua、Python、Rust、Terraform、TypeScript の言語サーバーを追加します。追加ツールは `:Mason` で手動管理できます。`:LspInstall` と起動時の自動インストールは廃止しました。
+- プロジェクトの `.lazy.lua` とプラグイン側のパッケージ定義は読み込みません。追加の依存は dotfiles のプラグイン一覧で管理します。
+- [backupskip の対象](.config/nvim/lua/rc/option.lua) は永続 Undo と Yanky の履歴から除外します。対象ファイル内でコピーや削除をすると、以後そのセッションでは共有レジスタを ShaDa に保存しません。編集中の貼り付けと通常ファイルの Yanky 履歴は使えます。過去の保存内容や OS のクリップボードは消去しません。
+
+### プラグイン更新
+
+[週次の更新提案](.github/workflows/neovim-updates.yml) は GitHub のメタデータだけを使います。リポジトリの最終 push から7日以上経過し、現在の SHA から履歴がつながる更新を最大3件ずつ Draft PR にします。移転・アーカイブ済みリポジトリは除外します。lazy.nvim、Mason、nvim-treesitter、denops.vim、skkeleton は手動更新です。
+
+1. PR の比較リンクから変更内容、メンテナ、外部通信、インストール処理を確認します。待機期間や CI の成功は安全性を保証しません。
+2. 内容を確認してから Ready for review にすると、読み取り専用の Neovim CI が候補を実行します。GitHub が実行の承認を求める場合があります。
+3. stable・nightly の結果を確認して手動でマージします。手元では変更を取り込み、Neovim で `:Lazy restore` を実行します。
+
+`scripts/check-neovim.sh` は一時環境で固定コミットを取得して検証します。未確認の候補には使わないでください。通常のプラグインのほか、Tree-sitter のパーサーや Mason の追加ツールにも、それぞれ配布元への信頼が必要です。
 
 ## CUI
 
