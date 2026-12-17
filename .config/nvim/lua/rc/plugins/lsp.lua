@@ -73,9 +73,4 @@ return {
     cmd = "Lspsaga",
     opts = {},
   },
-  {
-    "j-hui/fidget.nvim",
-    event = "LspAttach",
-    opts = {},
-  },
 }
