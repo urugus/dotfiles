@@ -32,6 +32,7 @@ snacks.setup({
       { section = "startup" },
     },
   },
+  explorer = {},
   gitbrowse = {
     notify = true,
   },
@@ -54,6 +55,7 @@ snacks.setup({
     enabled = true,
   },
   picker = {
+    sources = { explorer = require("rc.pluginconfig.explorer") },
     -- スマートピッカー (rc/keymaps/plugins.lua の <Leader><Leader>)
     smart = {
       multi = { "buffers", "project", "recent", "files" },

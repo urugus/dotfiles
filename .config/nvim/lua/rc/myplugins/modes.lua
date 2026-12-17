@@ -60,7 +60,7 @@ local function current(mode)
 end
 
 local function update(replacing)
-  local active = vim.bo.buftype == "" and vim.bo.buflisted and vim.bo.filetype ~= "neo-tree"
+  local active = vim.bo.buftype == "" and vim.bo.buflisted
   vim.wo.cursorline = active
   local scene = active and current(api.nvim_get_mode().mode)
   local visual = scene == "Visual"
