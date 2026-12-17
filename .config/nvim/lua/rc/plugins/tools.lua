@@ -53,26 +53,14 @@ return {
     config = conf("rc.pluginconfig.gitsigns"),
   },
 
-  -- Lua libraries (lazy loaded, pulled in by dependents)
+  -- Lua library (lazy loaded by dependents)
   { "nvim-lua/plenary.nvim", lazy = true },
-  { "MunifTanjim/nui.nvim", lazy = true },
 
-  -- Terminal / file explorer
+  -- Terminal
   {
     "akinsho/toggleterm.nvim",
     cmd = "ToggleTerm",
     config = conf("rc.pluginconfig.toggleterm"),
-  },
-  {
-    "nvim-neo-tree/neo-tree.nvim",
-    cmd = "Neotree",
-    branch = "main",
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-      "MunifTanjim/nui.nvim",
-      "nvim-tree/nvim-web-devicons",
-    },
-    config = conf("rc.pluginconfig.neo-tree"),
   },
 
   -- GitHub / collaboration

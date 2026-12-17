@@ -34,6 +34,8 @@ if [[ "${SKIP_LAZY_SYNC:-0}" != "1" ]]; then
   fi
 fi
 
+nvim -l "$REPO_ROOT/scripts/test-explorer.lua"
+
 if ! NVIM_MESSAGES_LOG="$messages_log" \
     nvim --headless \
       -c "checkhealth vim.deprecated" \

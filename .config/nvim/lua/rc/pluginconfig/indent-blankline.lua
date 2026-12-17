@@ -18,7 +18,7 @@ require("ibl").setup({
       "dashboard",
       "log",
       "lspinfo",
-      "neo-tree",
+      "snacks_picker_list",
       "toggleterm",
     },
   },

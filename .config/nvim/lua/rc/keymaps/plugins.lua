@@ -125,7 +125,7 @@ return function()
     { "n", "<C-S-F3>", "<Cmd>BufferLineMoveNext<CR>" },
 
     ------------------------------------------------------------
-    -- bufdelete / no-neck-pain / neo-tree / sidebar / lualine
+    -- bufdelete / no-neck-pain / explorer / lualine
     {
       "n",
       "<C-q>",
@@ -134,7 +134,7 @@ return function()
       end,
       { desc = "Delete buffer" },
     },
-    { "n", "<C-s>", "<Cmd>Neotree focus<CR>" },
+    { "n", "<C-s>", "<Cmd>Neotree focus<CR>", { desc = "Focus file explorer" } },
     { "n", "<Leader>wc", "<Cmd>NoNeckPain<CR>" },
     { "n", "<Leader>ul", "<Cmd>LualineToggle<CR>", { desc = "Toggle lualine" } },
 
