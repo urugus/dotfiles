@@ -9,10 +9,11 @@ fi
 unset NVIM_LISTEN_ADDRESS
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+init_lua="$REPO_ROOT/.config/nvim/init.lua"
 
 # Ensure tilde-expansion inside the config resolves to the repository copy.
 export HOME="${HOME_OVERRIDE:-$REPO_ROOT}"
-export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-"$REPO_ROOT/.config"}"
+export XDG_CONFIG_HOME="$REPO_ROOT/.config"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-"$REPO_ROOT/.local/share"}"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-"$REPO_ROOT/.local/state"}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-"$REPO_ROOT/.cache"}"
@@ -28,7 +29,7 @@ health_log="$tmpdir/nvim-checkhealth.log"
 messages_log="$tmpdir/nvim-messages.log"
 
 if [[ "${SKIP_LAZY_SYNC:-0}" != "1" ]]; then
-  if ! nvim --headless -c "Lazy! sync" -c "qa"; then
+  if ! nvim --headless -u "$init_lua" -c "if !exists(':Lazy') | cquit | endif" -c "Lazy! sync" -c "qa"; then
     echo "lazy.nvim sync failed" >&2
     exit 1
   fi
@@ -37,7 +38,7 @@ fi
 nvim -l "$REPO_ROOT/scripts/test-explorer.lua"
 
 if ! NVIM_MESSAGES_LOG="$messages_log" \
-    nvim --headless \
+    nvim --headless -u "$init_lua" \
       -c "checkhealth vim.deprecated" \
       -c "lua do local out = vim.api.nvim_exec2('messages', {output = true}).output; vim.fn.writefile(vim.split(out, '\n', {trimempty = true}), vim.env.NVIM_MESSAGES_LOG) end" \
       -c "qa" \
