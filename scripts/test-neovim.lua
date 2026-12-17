@@ -65,3 +65,56 @@ source:complete({ context = { cursor = { line = 1, character = 6 } } }, function
   source:execute(result.items[2], function() end)
 end)
 assert(vim.deep_equal(learned, { "かんじ", "感じ" }), "確定した読みと候補の学習")
+
+-- LSP の通知はクライアントとトークンの組ごとに更新する。
+local notifications = {}
+package.loaded.snacks = {
+  notifier = {
+    notify = function(message, _, opts)
+      assert(opts.history == false, "進捗を通常の通知履歴に混ぜない")
+      notifications[opts.id] = { message = message, opts = opts }
+    end,
+  },
+}
+local buffers = { [1] = true }
+vim.lsp.get_client_by_id = function(id)
+  return {
+    id = id,
+    name = "test",
+    initialized = true,
+    attached_buffers = buffers,
+    is_stopped = function()
+      return false
+    end,
+  }
+end
+require("rc.lsp.attach").setup_autocmd()
+local function progress(id, token, kind, percentage)
+  api.nvim_exec_autocmds("LspProgress", {
+    pattern = kind,
+    data = {
+      client_id = id,
+      params = { token = token, value = { kind = kind, title = "Index", percentage = percentage } },
+    },
+  })
+end
+progress(1, 1, "begin")
+progress(1, "1", "begin")
+progress(2, 1, "begin")
+progress(1, 1, "report", 75)
+assert(vim.tbl_count(notifications) == 3, "同時に実行される進捗を区別")
+local updated
+for id, notif in pairs(notifications) do
+  if notif.message:find("75%", 1, true) then
+    updated = id
+  end
+  assert(notif.opts.keep(), "進行中の通知を維持")
+end
+assert(updated, "進捗率を更新")
+progress(1, 1, "end")
+local done = notifications[updated].opts
+assert(not done.keep() and done.timeout == 3000, "完了したタスクだけを3秒後に消す")
+buffers[1] = nil
+for _, notif in pairs(notifications) do
+  assert(not notif.opts.keep(), "最後のバッファを切り離したら進捗を残さない")
+end
