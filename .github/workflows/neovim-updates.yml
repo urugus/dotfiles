@@ -1,0 +1,83 @@
+name: Propose Neovim plugin updates
+
+on:
+  schedule:
+    - cron: '23 1 * * 2'
+  workflow_dispatch:
+
+permissions: {}
+concurrency: neovim-plugin-updates
+
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      patch: ${{ steps.update.outputs.patch }}
+      changes: ${{ steps.update.outputs.changes }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh pr list --state open --base main --limit 1000 --json headRefName \
+            --jq '.[] | select(.headRefName | startswith("codex/neovim-plugin-updates-"))')
+          if [[ -n "$open" ]]; then exit 0; fi
+
+          # Only GitHub metadata. Never fetch or execute the proposed plugin code.
+          changes=$(python3 scripts/neovim-plugins.py --propose)
+          if [[ -z "$changes" ]]; then exit 0; fi
+          {
+            echo 'changes<<END'
+            echo "$changes"
+            echo 'END'
+            echo 'patch<<END'
+            git diff -- .config/nvim/lazy-lock.json
+            echo 'END'
+          } >> "$GITHUB_OUTPUT"
+
+  draft:
+    needs: propose
+    if: needs.propose.outputs.patch != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Accept only SHA changes in the existing lockfile
+        env:
+          PATCH: ${{ needs.propose.outputs.patch }}
+        run: |
+          lock=.config/nvim/lazy-lock.json
+          git switch -c "codex/neovim-plugin-updates-$GITHUB_RUN_ID"
+          printf '%s\n' "$PATCH" | git apply --include="$lock" --index
+          mask() { sed -E 's/"commit": "[0-9a-f]{40}"/"commit": ""/g'; }
+          diff <(git show "HEAD:$lock" | mask) <(mask < "$lock")
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "neovim: update plugin pins" -- "$lock"
+      - name: Open a draft for human review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGES: ${{ needs.propose.outputs.changes }}
+        run: |
+          branch="codex/neovim-plugin-updates-$GITHUB_RUN_ID"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          {
+            echo '各リンクで変更内容、メンテナ、外部通信、ビルド処理を確認してください。'
+            echo '確認後に Ready for review にすると Neovim の CI が更新候補を実行します。'
+            echo 'CI の成功だけで安全性は保証できません。手動でマージしてください。'
+            echo
+            echo "$CHANGES"
+          } | gh pr create --draft --base main --head "$branch" \
+                --title 'neovim: update plugin pins' --body-file -

@@ -1,4 +1,5 @@
-require("nvim-treesitter").setup({})
+local ts = require("nvim-treesitter")
+ts.setup({})
 
 -- Install parsers (async, no-op if already installed)
 local parsers = {
@@ -14,13 +15,14 @@ local parsers = {
   "typescript",
 }
 
-local installed = require("nvim-treesitter").get_installed()
+local installed = ts.get_installed("parsers")
 local missing = vim.tbl_filter(function(p)
   return not vim.tbl_contains(installed, p)
 end, parsers)
 
-if #missing > 0 then
-  require("nvim-treesitter").install(missing)
+if #missing > 0 and not vim.env.CI then
+  -- install() は queries だけ残った言語も導入済みと判定する。
+  ts.install(missing, { force = true })
 end
 
 -- Enable treesitter highlighting via Neovim built-in API

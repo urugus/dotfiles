@@ -5,7 +5,7 @@ return {
   {
     "mason-org/mason.nvim",
     event = "VeryLazy",
-    build = ":MasonUpdate",
+    cmd = "Mason",
     config = conf("rc.pluginconfig.mason"),
   },
   {
@@ -53,17 +53,6 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     config = function()
       require("rc.lsp").setup()
-    end,
-  },
-  {
-    "mason-org/mason-lspconfig.nvim",
-    dependencies = { "neovim/nvim-lspconfig" },
-    cmd = { "LspInstall", "LspUninstall" },
-    opts = function()
-      return {
-        ensure_installed = require("rc.lsp.servers").ensure_installed,
-        automatic_enable = false,
-      }
     end,
   },
 

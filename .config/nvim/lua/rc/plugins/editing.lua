@@ -56,6 +56,10 @@ return {
   -- Text objects / surround
   {
     "andymass/vim-matchup",
+    init = function()
+      -- 標準 matchparen を無効にしていても、matchup はこのグループをクリアする。
+      vim.api.nvim_create_augroup("matchparen", { clear = false })
+    end,
     -- 最初のファイルでも after/ftplugin と FileType を有効にする。
     event = { "BufReadPre", "BufNewFile", "VeryLazy" },
     config = conf("rc.pluginconfig.vim-matchup"),

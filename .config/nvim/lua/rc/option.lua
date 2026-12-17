@@ -10,7 +10,7 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
 vim.o.termguicolors = true
-vim.o.shada = "'50,<1000,s100,\"1000,!" -- YankRing用に!を追加
+vim.o.shada = "'50,<1000,s100,!" -- ! は Yanky の履歴を保存する。
 vim.o.shadafile = data .. "/shada/main.shada"
 vim.opt.complete:append("k") -- 補完に辞書ファイル追加
 vim.o.completeopt = "menuone,noselect,noinsert"
@@ -64,7 +64,7 @@ vim.o.undofile = true
 vim.o.undodir = data_dir("undo")
 vim.o.modeline = false
 
--- 認証情報のバックアップと永続 Undo を除外する（autocmd.lua でも使用）。
+-- 認証情報のバックアップ・永続 Undo・コピー履歴 を除外する（autocmd.lua でも使用）。
 vim.opt.backupskip = {
   ".env",
   ".env.*",

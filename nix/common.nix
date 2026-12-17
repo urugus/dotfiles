@@ -16,7 +16,17 @@
     lua
     luarocks
     mise
-    neovim
+    (neovim.override {
+      # Keep language servers on Neovim's PATH without shadowing project tools in the shell.
+      extraMakeWrapperArgs = "--prefix PATH : ${lib.makeBinPath [
+        astro-language-server
+        lua-language-server
+        pyright
+        rust-analyzer
+        terraform-ls
+        typescript-language-server
+      ]}";
+    })
     nodejs
     ripgrep
     shellcheck

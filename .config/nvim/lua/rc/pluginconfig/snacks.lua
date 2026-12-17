@@ -38,8 +38,6 @@ snacks.setup({
   },
   indent = {
     enabled = true,
-    only_scope = true,
-    only_current = true,
   },
   lazygit = {
     configure = true,
@@ -56,18 +54,6 @@ snacks.setup({
   },
   picker = {
     sources = { explorer = require("rc.pluginconfig.explorer") },
-    -- スマートピッカー (rc/keymaps/plugins.lua の <Leader><Leader>)
-    smart = {
-      multi = { "buffers", "project", "recent", "files" },
-      matcher = {
-        cwd_bonus = true, -- boost cwd matches
-        cwd_weight = 2.0,
-        cwd_first = true,
-        frecency = true,
-        sort_empty = true,
-      },
-      transform = "unique_file",
-    },
     format = "file",
     prompt = " ",
     focus = "input",
