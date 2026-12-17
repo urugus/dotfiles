@@ -10,13 +10,6 @@ return {
 
   -- Search / filer
   {
-    "haya14busa/vim-asterisk",
-    event = "VeryLazy",
-    config = function()
-      vim.g["asterisk#keeppos"] = 1
-    end,
-  },
-  {
     "kevinhwang91/nvim-hlslens",
     event = "VeryLazy",
     opts = { calm_down = true, nearest_only = true },

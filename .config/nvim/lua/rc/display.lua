@@ -5,7 +5,7 @@ vim.cmd.syntax("enable")
 -- vim.o.t_Co = 256
 vim.g.transparency = 0.7
 -- background は colorscheme 側 (pluginconfig/vscode.lua) で設定する
--- cursorline は modes.nvim (pluginconfig/modes.lua) が管理する
+-- cursorline は rc.myplugins.modes が管理する
 
 vim.o.display = "lastline" -- 長い行も一行で収まるように
 vim.o.showmode = false

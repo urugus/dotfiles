@@ -22,7 +22,6 @@ return {
       "hrsh7th/cmp-nvim-lsp",
       "hrsh7th/cmp-buffer",
       "hrsh7th/cmp-path",
-      "rinx/cmp-skkeleton",
     },
     config = conf("rc.pluginconfig.nvim-cmp"),
   },
@@ -36,13 +35,11 @@ return {
     "vim-skk/skkeleton",
     dependencies = {
       "vim-denops/denops.vim",
-      "urugus/skkeleton-snacks",
       "delphinus/skkeleton_indicator.nvim",
     },
     event = { "InsertEnter", "CmdlineEnter", "TermEnter" },
     config = conf("rc.pluginconfig.skkeleton"),
   },
-  { "urugus/skkeleton-snacks", lazy = true },
   {
     "delphinus/skkeleton_indicator.nvim",
     lazy = true,

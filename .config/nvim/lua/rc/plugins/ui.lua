@@ -61,11 +61,6 @@ return {
     event = "VeryLazy",
     opts = {},
   },
-  {
-    "mvllow/modes.nvim",
-    event = "VeryLazy",
-    config = conf("rc.pluginconfig.modes"),
-  },
   { "slim-template/vim-slim", ft = "slim" },
 
   -- Sidebar / scroll

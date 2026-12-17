@@ -47,7 +47,6 @@ return {
       "DiffviewLog",
     },
   },
-  { "akinsho/git-conflict.nvim", event = "BufReadPre" },
   {
     "lewis6991/gitsigns.nvim",
     event = "VeryLazy",

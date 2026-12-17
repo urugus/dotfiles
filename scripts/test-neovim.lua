@@ -1,0 +1,67 @@
+-- nvim -l scripts/test-neovim.lua (外部プラグインやユーザー辞書は使わない)
+local api = vim.api
+local root = vim.fn.fnamemodify(arg[0], ":p:h:h")
+vim.opt.runtimepath:prepend(root .. "/.config/nvim")
+require("rc.keymaps.plugins")()
+require("rc.myplugins.modes")
+
+local function keys(input)
+  api.nvim_feedkeys(vim.keycode(input), "xt", false)
+  assert(vim.v.errmsg == "", vim.v.errmsg)
+end
+
+-- 部分一致・単語一致・逆方向のいずれも、次の一致で単語内の位置を保つ。
+api.nvim_buf_set_lines(0, 0, -1, false, { "foo foobar foo", "日本語 日本語", "a.*", "b", "a.*", "b" })
+for key, expected in pairs({ ["*"] = 6, ["g*"] = 13, ["g#"] = 13 }) do
+  api.nvim_win_set_cursor(0, { 1, 1 })
+  keys(key)
+  assert(vim.fn.col(".") == 2 and vim.v.hlsearch == 1, "カーソル位置と検索ハイライト")
+  assert(vim.v.searchforward == (key == "g#" and 0 or 1), "検索方向")
+  keys("n")
+  assert(vim.fn.col(".") == expected, key)
+end
+keys("gg0gU*")
+assert(api.nvim_get_current_line() == "foo foobar foo", "保留中の編集をキャンセル")
+keys("2G0l*n")
+assert(vim.fn.col(".") == 14, "日本語の単語内位置")
+keys("2G0vg*n")
+assert(vim.fn.col(".") == 11, "「日本語」の「日」だけを選択して次の一致に移動")
+keys("3G0Vj*n")
+assert(vim.fn.line(".") == 5, "複数行をリテラル検索")
+
+-- 選択を解除したら通常色に戻り、非アクティブな窓は強調しない。
+local function cursor()
+  return api.nvim_get_hl(0, { name = "Cursor", link = false }).bg
+end
+local normal = cursor()
+keys("v")
+assert(cursor() == 0x49a5fc, "Visual モードの色")
+keys("<Esc>")
+assert(cursor() == normal, "通常色の復元")
+local original = api.nvim_get_current_win()
+vim.cmd.vsplit()
+assert(vim.wo.cursorline and not vim.wo[original].cursorline, "アクティブウィンドウの強調")
+
+-- Denops との境界だけを置き換え、注釈・未確定範囲・確定時の学習を確認する。
+local source = require("rc.myplugins.cmp_skkeleton")
+local learned
+vim.fn["denops#request"] = function(plugin, method, args)
+  assert(plugin == "skkeleton", "Denops の呼び出し先")
+  if method == "getCompletionResult" then
+    return { { "かんじ", { "漢字;注釈", "感じ" } } }
+  elseif method == "getPreEditLength" then
+    return 4
+  end
+  assert(method == "registerHenkanResult", "確定処理")
+  learned = args
+end
+source:complete({ context = { cursor = { line = 1, character = 6 } } }, function(result)
+  local first = result.items[1]
+  assert(first.documentation == "かんじ\n注釈" and first.textEdit.newText == "漢字", "候補と注釈の分離")
+  assert(
+    first.textEdit.range.start.character == 2 and first.textEdit.range["end"].character == 6,
+    "未確定の入力範囲"
+  )
+  source:execute(result.items[2], function() end)
+end)
+assert(vim.deep_equal(learned, { "かんじ", "感じ" }), "確定した読みと候補の学習")
