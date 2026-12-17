@@ -15,7 +15,6 @@
   "live-preview.nvim": { "branch": "main", "commit": "dad92ae9599f9b19a7dffe7d597d3376c110b818" },
   "lspsaga.nvim": { "branch": "main", "commit": "cf6fc9473bba1d332eda9887855ea29ed9b37701" },
   "lualine.nvim": { "branch": "master", "commit": "221ce6b2d999187044529f49da6554a92f740a96" },
-  "mason-lspconfig.nvim": { "branch": "main", "commit": "97ccf96bb2e7adb5f82975068bd4c7307d2afa8a" },
   "mason.nvim": { "branch": "main", "commit": "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d" },
   "neogit": { "branch": "master", "commit": "aa99b440b266bcf7e03399f149ed46f981555fa3" },
   "no-neck-pain.nvim": { "branch": "main", "commit": "83ed5249cfdfc5790ab2c05f96038eeca7dd9451" },

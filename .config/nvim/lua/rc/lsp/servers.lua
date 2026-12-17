@@ -1,10 +1,6 @@
 local M = {}
 
--- solargraph is intentionally NOT Mason-managed: on macOS it comes from Homebrew
--- (see solargraph_cmd); Mason's install is fragile here. On Linux install it via
--- the system (e.g. `gem install solargraph`) so it is on PATH.
-M.ensure_installed = { "ts_ls", "rust_analyzer", "lua_ls", "terraformls", "pyright" }
-
+-- Solargraph comes from Homebrew on macOS or PATH on Linux.
 local function solargraph_root_dir(bufnr, on_dir)
   local root = vim.fs.root(bufnr, { { ".solargraph.yml", "Gemfile", ".git" } })
   if not root then
