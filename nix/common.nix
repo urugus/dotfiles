@@ -8,7 +8,7 @@
     direnv
     fd
     fzf
-    gh
+    (pkgs.callPackage ./gh.nix { })
     git
     git-lfs
     jq
