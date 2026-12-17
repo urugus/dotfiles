@@ -19,6 +19,10 @@ with pkgs; [
   cocoapods
   codex
   colima
+  # Keep the host's Docker CLI and use the completion bundled with Docker.
+  (linkFarm "docker-zsh-completion" {
+    "share/zsh/site-functions/_docker" = "${docker-client}/share/zsh/site-functions/_docker";
+  })
   docker-compose
   dotenvx
   emscripten

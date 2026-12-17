@@ -6,13 +6,11 @@
 
     brews = lib.optionals dev [
       "bzt"
-      "docker-completion"
       "double-conversion"
       "gcc"
       "gdbm"
       "libpq"
       "mvfst"
-      "node@22"
       "openssl@3"
       "openssl@4"
       "python@3.13"
@@ -21,7 +19,6 @@
       "solargraph"
     ] ++ lib.optionals desktop [
       "daipeihust/tap/im-select"
-      "neovide"
     ];
 
     casks = [ "1password-cli" ] ++ lib.optionals dev [
