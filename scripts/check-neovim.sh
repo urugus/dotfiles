@@ -15,6 +15,7 @@ nvim -l scripts/test-neovim.lua
 python3 scripts/test-neovim-plugins.py
 python3 scripts/neovim-plugins.py --install "$XDG_DATA_HOME/nvim/lazy"
 nvim -l scripts/test-explorer.lua
+nvim -l scripts/test-jsonl.lua
 nvim -l scripts/test-yanky.lua
 nvim --headless -i NONE -c 'luafile scripts/check-neovim.lua' -c 'cquit'
 cmp .config/nvim/lazy-lock.json "$XDG_CONFIG_HOME/nvim/lazy-lock.json"
