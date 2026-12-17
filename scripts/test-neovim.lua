@@ -118,3 +118,25 @@ buffers[1] = nil
 for _, notif in pairs(notifications) do
   assert(not notif.opts.keep(), "最後のバッファを切り離したら進捗を残さない")
 end
+
+-- queries だけ残った言語を含め、未導入のパーサーだけを修復する。
+local ci = vim.env.CI
+vim.env.CI = nil
+local requested
+package.loaded["nvim-treesitter"] = {
+  setup = function() end,
+  get_installed = function(kind)
+    assert(kind == "parsers", "パーサーの有無を確認")
+    return { "lua" }
+  end,
+  install = function(langs, opts)
+    assert(opts.force, "queries だけ残る場合もインストール")
+    requested = langs
+  end,
+}
+require("rc.pluginconfig.nvim-treesitter")
+assert(
+  vim.list_contains(requested, "ruby") and not vim.list_contains(requested, "lua"),
+  "インストール済みのパーサーを除外"
+)
+vim.env.CI = ci
