@@ -38,7 +38,6 @@ with pkgs; [
   gradle
   graphviz
   gwq
-  herdr
   hlint
   imagemagick
   jira-cli-go

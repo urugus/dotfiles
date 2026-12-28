@@ -133,14 +133,13 @@ restore_document gitconfig.user .gitconfig.user
 restore_document ssh-config .ssh/config
 restore_document zshenv.local .zshenv.local
 restore_document gwq.toml .config/gwq/config.toml
-restore_document herdr.toml .config/herdr/config.toml
 restore_document bordersrc .config/borders/bordersrc && chmod 700 ~/.config/borders/bordersrc
 restore_document linearmouse.json .config/linearmouse/linearmouse.json
 restore_document skk-jisyo .skk-jisyo
 restore_document skk-jisyo.utf8 "Library/Application Support/AquaSKK/skk-jisyo.utf8"
 ```
 
-3. シェルや Borders が実行するファイルは信頼できる内容か確認してから起動します。gwq の作業ディレクトリ、LinearMouse のデバイス指定、SSH のパスも新しい Mac に合わせてください。Herdr のソケット・ログ・セッションは移行しません。
+3. シェルや Borders が実行するファイルは信頼できる内容か確認してから起動します。gwq の作業ディレクトリ、LinearMouse のデバイス指定、SSH のパスも新しい Mac に合わせてください。
 4. SSH 秘密鍵は [1Password SSH エージェント](https://developer.1password.com/docs/ssh/agent/) で管理します。利用する鍵を 1Password の SSH Key 項目に登録し、エージェントを有効にして公開鍵が利用できることを確認します。SSH 設定の復元だけでは鍵は移りません。接続確認まで旧環境の鍵を保管してください。
 5. GitHub CLI、AWS、Google Cloud、Claude Code、Codex は新しい端末で再ログインします。トークンやキーチェーンはコピーしません。Raycast はアプリの同期機能か設定エクスポートで移行し、書き出したファイルは個人用保管庫に保管します。
 
